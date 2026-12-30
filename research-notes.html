@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Notes, Sources and Open Questions — Rex Distributed Computing</title>
+  <meta name="description" content="Historical anchors, companion volumes, questions for Superlogical and DBOS, and criteria for challenging the proposal.">
+  <link rel="canonical" href="https://deepwatrcreatur.github.io/rex-distributed-computing/research-notes.html">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
+    <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link current" href="./research-notes.html" aria-current="page">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
+  </div></nav>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+    <article id="content">
+      <header><p class="kicker">Research journal</p><h1>Research Notes, Sources and Open Questions</h1>
+      <p class="subtitle">Historical anchors, companion volumes, questions for Superlogical and DBOS, and criteria for challenging the proposal.</p><div class="meta">30 December 2026 · 9 min read</div>
+      <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
+      <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol></details><section id="evidence-and-origin-of-the-conversation" class="level2">
+<h2>Evidence and origin of the conversation</h2>
+<p>The following public conversations are useful historical anchors.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Source</th>
+<th>Relevance and evidence quality</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>29 July 2026</td>
+<td><a href="https://x.com/qianl_cs/status/2082517373626855626">Qian Li's reply to Hashimoto on X</a></td>
+<td>In the supplied screenshot, Li congratulates Hashimoto and asks whether durable workflows could serve Superlogical's session layer. Anwer Khan replies in support, connecting the idea to Stonebraker's argument for placing state in databases. The direct X page was not retrievable; the screenshot is the evidence for the exchange.</td>
+</tr>
+<tr class="even">
+<td>6 October 2026</td>
+<td><a href="https://mitchellh.com/writing/program-status-osc7501">Hashimoto: A Terminal Protocol for Program Status</a></td>
+<td>Primary technical rationale for a generic semantic status signal using the existing PTY channel.</td>
+</tr>
+<tr class="odd">
+<td>December 2026</td>
+<td><a href="https://www.superlogical.com/updates/rex-available-to-everyone">Superlogical: Rex is now available to everyone</a></td>
+<td>Public release and scripting/agent interaction capabilities.</td>
+</tr>
+<tr class="even">
+<td>21 December 2026</td>
+<td><a href="https://x.com/mitchellh/status/2135139540893577598">Hashimoto's demonstration of non-terminal blocks</a> (<a href="https://teapawt.org/mitchellh/status/2135139540893577598">indexed mirror</a>)</td>
+<td>Filesystem and data-viewer blocks implemented through the Block SDK; structured calls, cross-host drag-and-drop and optional UI paradigms. Replies also indicate ambitions beyond tmux, with Plan 9 and NeWS as suggestive comparisons. Treat public statements as ambition, not completed implementation.</td>
+</tr>
+<tr class="odd">
+<td>December 2026</td>
+<td><a href="https://x.com/deepwatrcreatur/status/2137914892631802058">Anwer Khan's X discussion</a></td>
+<td>Prompted discussion of HSVSphere's critique of existing computing abstractions and Hashimoto's pragmatic engineering philosophy. The supplied screenshot and conversation, not a complete retrieved thread, underpin the interpretation here.</td>
+</tr>
+<tr class="even">
+<td>December 2026</td>
+<td><a href="https://herdr.dev/core/">herdr-core documentation</a> and <a href="https://github.com/herdrdev/herdr-core">source repository</a></td>
+<td>Independent, documented consumption of OSC 7501 and exposure of semantic status through an API.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The discussion also included a screenshot of a post about the Blood programming language and the cost of developing or auditing its cryptography. This report treats that as motivation for a general question about cross-language component reuse. It does <strong>not</strong> establish whether Blood reimplements cryptographic primitives or instead audits its integration, and the exact post URL was not supplied. Similarly, the observation that Hashimoto sometimes recommends a technically less attractive solution for the customer's sake is an interpretive premise of the thread, not a verified verbatim quotation.</p>
+</section>
+<section id="10-connections-to-the-existing-research-collection" class="level2">
+<h2>10. Connections to the existing research collection</h2>
+<p>This report is a companion to three existing public research projects, identified through their GitHub repository READMEs rather than directly loading the GitHub Pages root.</p>
+<ul>
+<li><strong><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">The Workspace-Native Forge</a></strong> (<a href="https://github.com/deepwatrcreatur/next-gen-code-forge">repo</a>): makes governed, forkable workspaces—not static code diffs—the unit of software collaboration. Rex blocks might expose execution and interaction inside those workspaces. Durable workflow IDs and action digests would help tie agent actions to the existing human-rooted authority model.</li>
+<li><strong><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></strong> (<a href="https://github.com/deepwatrcreatur/agent-mesh-transport">repo</a>): considers identity-addressed transport, separate sync planes, anchors and the mobile/remote coding-agent experience. A Rex-like block layer belongs above transport: the mesh makes participants reachable, while semantic exchange determines what they can share. A durable scheduler must avoid assuming every mobile or sleeping host can act as an availability anchor. Keep large artifacts off the interactive control path.</li>
+<li><strong><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></strong> (<a href="https://github.com/deepwatrcreatur/nix-infrastructure-research">repo</a>): concerns the safe propagation of shared service facts across machines. Declarative Nix configurations could advertise host and workload capabilities, runtime versions and security constraints to a scheduler. Actual runtime leases and workflow execution should be distinguished from declarative desired state.</li>
+</ul>
+<p>The recurring concern is composability with appropriate authority, trustworthy provenance, low migration costs and the preservation of work across devices, machines and application boundaries. This fourth collection could focus on <strong>the computation layer itself</strong>, separating it from the forge's governance and the mesh's transport. Together the collections could form a coherent, revisitable architecture journal.</p>
+</section>
+<section id="11-outstanding-questions-and-falsification-criteria" class="level2">
+<h2>11. Outstanding questions and falsification criteria</h2>
+<section id="questions-for-superlogical" class="level3">
+<h3>Questions for Superlogical</h3>
+<ol type="1">
+<li>Are block interfaces open to independent implementation, and can a client discover them without knowing the block implementation in advance?</li>
+<li>Are typed values, attachments and events common transport primitives or bespoke per-block APIs?</li>
+<li>Can a block advertise multiple representations and presentation choices? What happens when no renderer understands a type?</li>
+<li>How are clipboard and Kitty graphics materialized across hosts? Are image objects addressable after rendering, or do they exist only in transfer/presentation contexts?</li>
+<li>Which block state survives client disconnection, server restart, host loss and application upgrade? Can a stable block ID bind to a reconstructed worker?</li>
+<li>Is an explicit durable execution adapter compatible with the Block SDK and Program Resume Protocol?</li>
+<li>Could an external scheduler create blocks by selecting eligible hosts, and could the platform expose worker resource limits and locality constraints?</li>
+<li>How do authorization, trust, revocation, object retention and safe third-party block execution work across hosts?</li>
+</ol>
+</section>
+<section id="questions-for-dbos-and-runtime-architects" class="level3">
+<h3>Questions for DBOS and runtime architects</h3>
+<ul>
+<li>Which operations should enter the database-backed control plane, and which are too fine-grained?</li>
+<li>How do workflow identity, workflow versions, block identity, source revision and immutable artifact references interrelate?</li>
+<li>Can a DBOS worker suspend for human input and release resources while remaining independently inspectable through a block?</li>
+<li>Which guarantees remain when RPCs, Git pushes and other external effects cannot be committed in the checkpoint transaction?</li>
+<li>Is a local-first durable store with replication appropriate for intermittent homelab nodes, or does central database availability become a practical constraint?</li>
+<li>Which typed interfaces can be exchanged between native libraries and Wasm without costly data marshaling? What changes when BEAM supervises the execution?</li>
+<li>How should schema evolution and lifecycle semantics be represented without forcing every block to adopt identical runtime or deployment assumptions?</li>
+</ul>
+</section>
+<section id="what-would-weaken-the-central-thesis" class="level3">
+<h3>What would weaken the central thesis?</h3>
+<ul>
+<li>Third-party blocks remain primarily visual components with isolated bespoke APIs; meaningful inter-block composition does not emerge.</li>
+<li>Applications emit richer terminal protocols, but there is no path to share their semantics outside the terminal context.</li>
+<li>The developer cost of an open block contract and durable workflow integration overwhelms its incremental benefits.</li>
+<li>A database-oriented scheduler introduces unacceptable contention, dependency or availability costs relative to simpler local alternatives.</li>
+<li>Broad runtime neutrality becomes too weak to promise useful recovery/security semantics, or requires an excessively complex universal interface.</li>
+<li>Existing web applications, agent orchestration frameworks and local OS facilities solve these needs sufficiently well without a new block layer.</li>
+</ul>
+<p>The proposal should be evaluated against these possibilities, not accepted solely because it is architecturally elegant.</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2>Conclusion</h2>
+<p>The original disagreement between object-oriented computing and compatibility-oriented engineering is not resolved by declaring one approach superior.</p>
+<p>The strongest new architectural idea in Rex is not the replacement of SSH by another transport. It is the possibility of making computation independent of place and presentation. A block could be a persistent computational entity with several ways of interacting with it, including no human-facing UI at all.</p>
+<p>The strongest insight from OSC 7501 is that meaningful semantics can be introduced into the existing ecosystem without waiting for the universal semantic transport we ultimately might want. Herdr-core's support shows why that evolutionary strategy matters. The lesson from CORBA is that distributed objects should not require excessive upfront coordination or disguise remote failures; the lesson from the web is that relatively simple transport and representation conventions can grow into richer ecosystems.</p>
+<p>WebAssembly offers a credible substrate for portable, typed components, with the proviso that native code remains preferable for some hot paths and BEAM provides a more mature model of supervision and distributed concurrency. DBOS adds a further missing dimension: how logical work remains alive when its current execution instance does not.</p>
+<p>The desired endpoint is not a universal microservice network or a single mandatory runtime. It is <strong>semantic composability by default; local execution by default; explicit isolation, distribution and durability where they create value</strong>.</p>
+<p>The most consequential question is whether Rex can deliver this progressively, without sacrificing the compatibility and customer value that give it its initial adoption opportunity.</p>
+<p>In that sense, Hashimoto and Stonebraker may be approaching the same historical problem from opposite directions: one begins with the durable interactive session and builds outward, while the other begins with durable, queryable system state and builds upward. The intersection could be particularly productive for agentic computing.</p>
+<hr />
+</section>
+<section id="selected-primary-sources-and-further-reading" class="level2">
+<h2>Selected primary sources and further reading</h2>
+<ul>
+<li><a href="https://www.dreamsongs.org/RiseOfWorseIsBetter.html">Richard P. Gabriel, The Rise of Worse is Better</a>.</li>
+<li><a href="https://www.nushell.sh/book/pipelines.html">Nushell Book, Pipelines</a>.</li>
+<li><a href="https://9p.io/plan9/about.html">Plan 9 from Bell Labs, Overview</a>.</li>
+<li><a href="https://home.cern/science/computing/the-birth-of-the-web/short-history-web/">CERN, A Short History of the Web</a>.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110, HTTP Semantics</a>.</li>
+<li><a href="https://sw.kovidgoyal.net/kitty/graphics-protocol.html">Kitty Terminal Graphics Protocol</a>.</li>
+<li><a href="https://mitchellh.com/writing/program-status-osc7501">Mitchell Hashimoto, A Terminal Protocol for Program Status (OSC 7501)</a>.</li>
+<li><a href="https://www.superlogical.com/updates/rex-available-to-everyone">Superlogical, Rex public release</a>; <a href="https://www.superlogical.com/rex/docs/reference/cli">Rex CLI</a>; <a href="https://www.superlogical.com/rex/docs/features/session-restore">Session Restore</a>; <a href="https://www.superlogical.com/rex/docs/build/program-resume">Program Resume Protocol</a>.</li>
+<li><a href="https://herdr.dev/core/">Herdr-core</a> and <a href="https://github.com/herdrdev/herdr-core">GitHub</a>.</li>
+<li><a href="https://webassembly.github.io/spec/core/intro/introduction.html">WebAssembly Core Specification, Introduction</a>.</li>
+<li><a href="https://component-model.bytecodealliance.org/design/wit.html">WebAssembly Component Model, WIT</a> and <a href="https://component-model.bytecodealliance.org/advanced/canonical-abi.html">Canonical ABI</a>.</li>
+<li><a href="https://www.usenix.org/conference/atc19/presentation/jangda">Jangda et al., Not So Fast: Analyzing the Performance of WebAssembly vs. Native Code, USENIX ATC 2019</a>.</li>
+<li><a href="https://www.erlang.org/docs/25/man/supervisor.html">Erlang/OTP Supervisor Behaviour</a>.</li>
+<li><a href="https://qianli.dev/">Qian Li, personal website and publications</a>.</li>
+<li><a href="https://doi.org/10.14778/3485450.3485454">Skiadopoulos et al., DBOS: a DBMS-oriented operating system, PVLDB 2021</a>, <a href="https://dspace.mit.edu/entities/publication/efdfc746-84d7-4870-93a4-850fd9a091ea">open-access copy</a>.</li>
+<li><a href="https://www.csail.mit.edu/research/dbos-database-oriented-operating-system">MIT CSAIL, DBOS research project</a>.</li>
+<li><a href="https://docs.dbos.dev/architecture">DBOS, Architecture</a> and <a href="https://www.dbos.dev/durable-execution">Durable Execution</a>.</li>
+<li><a href="https://vldb.org/cidrdb/papers/2026/p9-stonebraker.pdf">Stonebraker, Zhou, Kraft and Li, Consistency and Correctness in Data-Oriented Workflow Systems, CIDR 2026</a>.</li>
+</ul>
+</section>
+<section id="handoff-for-future-research-agents" class="level2">
+<h2>Handoff for future research agents</h2>
+<p>Preserve this file as the canonical Markdown source when publishing or extending it. A site could mirror the existing collections: a concise overview, a semantic interoperability deep dive, an execution/runtime deep dive, and a DBOS/scheduler and experimental-design deep dive. Keep the dated source links, screenshot provenance and explicit distinction between observed current capabilities and proposals. Do not present the hypothetical architecture as a Rex implementation, benchmark result or vendor roadmap. Do not replace technical uncertainty with marketing language.</p>
+<p>No code, repository or deployment was changed in creating this research synthesis.</p>
+</section>
+
+      <nav class="page-nav" aria-label="Continue reading"><a href="./durable-computation.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Durability</span></a><a class="next" href="./report.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Full report</span></a></nav>
+      <footer><span>Rex Distributed Computing · Research synthesis</span><a href="https://github.com/deepwatrcreatur/rex-distributed-computing">Source repository</a><a href="#top">Back to top</a></footer>
+    </article>
+  </main>
+  <script src="./site.js" defer></script>
+</body>
+</html>

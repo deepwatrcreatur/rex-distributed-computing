@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Multiplexer to Distributed Operating Environment — Rex Distributed Computing</title>
+  <meta name="description" content="Rex, evolving semantics, portable computation and database-backed execution.">
+  <link rel="canonical" href="https://deepwatrcreatur.github.io/rex-distributed-computing/">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
+    <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
+    <div class="nav-links"><a class="topbar-link current" href="./index.html" aria-current="page">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
+  </div></nav>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#thesis">Computation first. Presentation optional.</a></li><li><a href="#adoption">Why the imperfect solution can win</a></li><li><a href="#execution">Composability without mandatory microservices</a></li><li><a href="#dbos">A distributed operating environment needs durable execution</a></li><li><a href="#reading">Choose your depth</a></li><li><a href="#related">Companion research collections</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+    <article id="content">
+      <header><p class="kicker">Executive overview</p><h1>From Multiplexer to Distributed Operating Environment</h1>
+      <p class="subtitle">Rex, evolving semantics, portable computation and database-backed execution.</p><div class="meta">30 December 2026 · 5 min read</div>
+      <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
+      <details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#thesis">Computation first. Presentation optional.</a></li><li><a href="#adoption">Why the imperfect solution can win</a></li><li><a href="#execution">Composability without mandatory microservices</a></li><li><a href="#dbos">A distributed operating environment needs durable execution</a></li><li><a href="#reading">Choose your depth</a></li><li><a href="#related">Companion research collections</a></li></ol></details>
+<div class="callout amber"><span class="callout-label">Project status · Exploratory architecture</span><p>This is an independent research synthesis, not an announced Rex roadmap, implementation or benchmark. It separates documented capabilities from a proposed direction for distributed operating environments.</p></div>
+<section id="thesis"><h2>Computation first. Presentation optional.</h2>
+<p>A terminal lets you see and operate a running program. A browser tab presents a resource, often backed by computation elsewhere. A <strong>Rex block could be more fundamental</strong>: a computational entity, with an identity, state and interfaces, that can be presented to a person or used by another program.</p>
+<p>Hashimoto's <a href="https://x.com/mitchellh/status/2135139540893577598">December 2026 demonstration of non-terminal blocks</a> is suggestive. The filesystem and data-viewer examples use custom structured methods and need no terminal child process. Fully graphical paradigms are described as a direction, not a completed universal platform.</p>
+<div class="architecture-stack" aria-label="Conceptual computation stack">
+  <div class="arch-row"><strong>Interaction</strong><small>Phone · desktop · other agents · headless access</small></div>
+  <div class="arch-arrow" aria-hidden="true">↓</div>
+  <div class="arch-row"><strong>Persistent application blocks</strong><small>Identity, state, optional presentation</small></div>
+  <div class="arch-arrow" aria-hidden="true">↓</div>
+  <div class="arch-row semantic"><strong>Semantic exchange</strong><small>Typed values, events, capabilities and artifact references</small></div>
+  <div class="arch-arrow" aria-hidden="true">↓</div>
+  <div class="arch-row durable"><strong>Durable scheduling and state</strong><small>Workflow checkpoints, approval waits, placement, authority</small></div>
+  <div class="arch-arrow" aria-hidden="true">↓</div>
+  <div class="arch-workers">
+    <div class="arch-row"><strong>Native / POSIX</strong><small>Compatibility and speed</small></div>
+    <div class="arch-row"><strong>Wasm</strong><small>Portable components</small></div>
+    <div class="arch-row"><strong>BEAM / OTP</strong><small>Supervision and concurrency</small></div>
+  </div>
+  <p class="arch-caption">Hypothetical architecture. Local calls need not traverse the durable control plane or a network.</p>
+</div></section>
+<section id="adoption"><h2>Why the imperfect solution can win</h2>
+<p>Nushell shows the power of structured pipelines, but adopting a new semantic model imposes ecosystem costs. OSC 7501 took a lower-cost route: encode meaningful program status inside the existing terminal channel. <a href="https://github.com/herdrdev/herdr-core">Herdr-core's adoption</a> demonstrates interoperability without adopting Rex itself.</p>
+<p>Earlier object systems such as CORBA faced heavier coordination and the hazards of treating remote calls like local calls. The web offers a more flexible precedent: standardize resource addressing, representations and exchange first, then enrich semantics. <strong>Preserve the adapters; gradually generalize the exchange.</strong></p>
+<a class="deep-dive-link" href="./semantic-interoperability.html"><span><strong>Read the semantics deep dive</strong> — Nushell, OSC 7501, CORBA, MIME and blocks</span><span>Read →</span></a></section>
+<section id="execution"><h2>Composability without mandatory microservices</h2>
+<p>WebAssembly makes code portable and isolated; WIT gives components typed contracts. BEAM supplies a different strength: reliable concurrent processes and supervision. Native libraries still make sense when tight loops or specialized hardware need maximum speed.</p>
+<p>These are not competing universal foundations. The goal is to compose capabilities while selecting the execution boundary that fits the actual workload. Distribution should be optional, not a tax on every call.</p>
+<a class="deep-dive-link" href="./execution-runtimes.html"><span><strong>Read the execution deep dive</strong> — Wasm, BEAM, FFI, verification and performance</span><span>Read →</span></a></section>
+<section id="dbos"><h2>A distributed operating environment needs durable execution</h2>
+<p>On July 29, Qian Li <a href="https://x.com/qianl_cs/status/2082517373626855626">asked Hashimoto about using durable workflows</a> for Superlogical's durable session layer; the exchange is preserved in the report with screenshot provenance. DBOS's original research proposed a database-oriented OS, and its commercial implementation offers Postgres-backed workflow checkpoints and queues.</p>
+<p>Rex can restore sessions and relaunch supported programs. A durable workflow is a stronger and different guarantee: after a worker crash, completed steps can be reused and unfinished work can resume, subject to application cooperation and careful management of side effects.</p>
+<p>Consider a coding agent waiting overnight for a human decision. In a durable computation model, the approval request and workflow progress persist even if the worker releases resources. The user could approve from a phone; a suitable worker would resume the activity. This calls for workflow scheduling as well as host placement and ordinary machine scheduling.</p>
+<a class="deep-dive-link" href="./durable-computation.html"><span><strong>Read the durability deep dive</strong> — DBOS, recovery, scheduling and the proposed architecture</span><span>Read →</span></a></section>
+<section id="reading"><h2>Choose your depth</h2>
+<div class="chapter-guide">
+<a class="roadmap-card" href="./semantic-interoperability.html"><span class="roadmap-card-title">From streams to semantics</span><span class="roadmap-card-desc">Adoption economics, historical object systems, program status and typed exchange.</span></a>
+<a class="roadmap-card" href="./execution-runtimes.html"><span class="roadmap-card-title">Execution and runtime design</span><span class="roadmap-card-desc">Portable components, native performance, BEAM and safe reuse.</span></a>
+<a class="roadmap-card" href="./durable-computation.html"><span class="roadmap-card-title">Durability, scheduling and architecture</span><span class="roadmap-card-desc">DBOS, recovery semantics, placement and a staged experimental plan.</span></a>
+<a class="roadmap-card" href="./research-notes.html"><span class="roadmap-card-title">Research notes and sources</span><span class="roadmap-card-desc">The X exchanges, companion collections, falsification criteria and future work.</span></a>
+</div>
+<p>The <a href="./report.html">full research report</a> preserves the complete synthesis in one reading view. The <a href="./rex-semantic-distributed-computing.md" download>canonical Markdown</a> is the source for future agents to extend.</p></section>
+<section id="related"><h2>Companion research collections</h2>
+<ul><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">The Workspace-Native Forge</a> — governance and forkable workspaces.</li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a> — identity-addressed connections and sync.</li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a> — declarative shared infrastructure facts.</li></ul>
+<p>This volume focuses on the computation layer: what applications exchange, how they execute, and which state survives their current worker.</p></section>
+
+      <nav class="page-nav" aria-label="Continue reading"><a class="next" href="./semantic-interoperability.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Semantics</span></a></nav>
+      <footer><span>Rex Distributed Computing · Research synthesis</span><a href="https://github.com/deepwatrcreatur/rex-distributed-computing">Source repository</a><a href="#top">Back to top</a></footer>
+    </article>
+  </main>
+  <script src="./site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Durable Computation, Scheduling and Placement — Rex Distributed Computing</title>
+  <meta name="description" content="DBOS and Rex: the distinction between session persistence, durable workflow execution and scheduling in a distributed system.">
+  <link rel="canonical" href="https://deepwatrcreatur.github.io/rex-distributed-computing/durable-computation.html">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
+    <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link current" href="./durable-computation.html" aria-current="page">Durability</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
+  </div></nav>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+    <article id="content">
+      <header><p class="kicker">Technical deep dive</p><h1>Durable Computation, Scheduling and Placement</h1>
+      <p class="subtitle">DBOS and Rex: the distinction between session persistence, durable workflow execution and scheduling in a distributed system.</p><div class="meta">30 December 2026 · 12 min read</div>
+      <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
+      <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li></ol></details><section id="7-dbos-durable-workflows-and-scheduling" class="level2">
+<h2>7. DBOS, durable workflows and scheduling</h2>
+<section id="the-missing-architectural-layer" class="level3">
+<h3>The missing architectural layer</h3>
+<p>Qian Li's <a href="https://x.com/qianl_cs/status/2082517373626855626">July 29 reply</a> explicitly connected Superlogical's durable sessions to DBOS's work on durable workflows. Khan's response connected this to Stonebraker's view of the database as an appropriate place for system state.</p>
+<p>Li was advised at Stanford by Christos Kozyrakis, completed her PhD in 2023 and collaborated closely with Stonebraker and Matei Zaharia; she is now DBOS co-founder and CEO (<a href="https://qianli.dev/">her professional website</a>). Calling her Stonebraker's doctoral student would be imprecise.</p>
+<p>In their 2021 paper, <a href="https://doi.org/10.14778/3485450.3485454">DBOS: a DBMS-oriented operating system</a> (<a href="https://dspace.mit.edu/entities/publication/efdfc746-84d7-4870-93a4-850fd9a091ea">MIT open-access copy</a>), Athinagoras Skiadopoulos, Li and coauthors argue for storing operating-system state in a distributed transactional DBMS. File metadata, scheduling facts, messages and other system services become database-managed information. The database supplies transactional coordination, queryability and high availability rather than forcing every subsystem to reinvent them.</p>
+<p>The <a href="https://www.csail.mit.edu/research/dbos-database-oriented-operating-system">MIT CSAIL project description</a> and <a href="https://eecs.berkeley.edu/230426-2/">Stonebraker's Berkeley talk abstract</a> articulate the larger operating-system ambition. The research prototypes and early results are evidence for investigating the architecture, not proof that arbitrary interactive applications should store all their hot state in SQL.</p>
+</section>
+<section id="research-os-versus-commercial-dbos" class="level3">
+<h3>Research OS versus commercial DBOS</h3>
+<p>The present <a href="https://docs.dbos.dev/architecture">DBOS architecture</a> is more incremental. An application's worker processes use PostgreSQL to persist workflow inputs and completed steps. A crashed workflow re-enters its function with saved inputs, reuses recorded step outputs and continues at an unfinished step. Queues distribute work, with concurrency and rate controls; versioning helps avoid recovery using incompatible code. Multi-worker recovery also requires coordination.</p>
+<p>This is another independently useful adoption strategy: software can gain reliable jobs and workflow execution using an existing database, without moving to an experimental new operating system. In this respect, DBOS and Rex share more than a nameable architectural intersection: both aim high while presenting a narrower initial product.</p>
+<p>DBOS is not a CPU scheduler, generalized process-migration system or automatic checkpoint facility for arbitrary application memory. It cannot recover arbitrary side effects by magic.</p>
+</section>
+<section id="three-different-meanings-of-scheduling" class="level3">
+<h3>Three different meanings of scheduling</h3>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Decision</th>
+<th>Natural implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CPU/runtime</td>
+<td>Which runnable computation gets CPU time?</td>
+<td>Linux/macOS scheduler; BEAM schedulers</td>
+</tr>
+<tr class="even">
+<td>Cluster placement</td>
+<td>Which eligible machine should host work?</td>
+<td>Resource-aware placement and admission controller</td>
+</tr>
+<tr class="odd">
+<td>Durable workflow</td>
+<td>Which operation is ready; when should it retry or resume?</td>
+<td>DBOS-style queue, workflow and checkpoint state</td>
+</tr>
+</tbody>
+</table></div>
+<p>The higher layers need not replace the lower ones. Fast local scheduling and hot memory operations should remain near execution. The durable control plane should hold consequential decisions that must survive crashes or be shared across hosts; it should not require a transaction for every keystroke, actor message or computation instruction.</p>
+<p>Cluster placement introduces problems that user interaction alone does not solve: architecture and OS compatibility, available GPUs, memory, network cost, workspace locality, data sovereignty, sandbox capability, quotas, latency and host trust. A scheduler must select a host that actually satisfies the block's requirements. A native macOS block cannot necessarily migrate to an arbitrary Linux host.</p>
+</section>
+<section id="five-meanings-of-persistence" class="level3">
+<h3>Five meanings of persistence</h3>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Guarantee</th>
+<th>Failure survived</th>
+<th>What it does not guarantee</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Client reconnection</td>
+<td>Mobile app closes, device roams</td>
+<td>Server survives</td>
+</tr>
+<tr class="even">
+<td>Persistent live process</td>
+<td>Human disconnects</td>
+<td>Host crash preserves process memory</td>
+</tr>
+<tr class="odd">
+<td>Session restoration</td>
+<td>Multiplexer server restarts</td>
+<td>Every app operation resumes exactly</td>
+</tr>
+<tr class="even">
+<td>Durable workflow</td>
+<td>Worker fails between steps</td>
+<td>Arbitrary memory or external effects restored</td>
+</tr>
+<tr class="odd">
+<td>Process/VM checkpoint</td>
+<td>Compatible runtime or VM restored from snapshot</td>
+<td>Portable migration and universal side-effect consistency</td>
+</tr>
+</tbody>
+</table></div>
+<p>This distinction is particularly relevant because Rex already documents <a href="https://www.superlogical.com/rex/docs/features/session-restore">Session Restore</a> and a separate <a href="https://www.superlogical.com/rex/docs/build/program-resume">Program Resume Protocol</a>.</p>
+<p>If a Rex client restarts, the server can present its previously retained state. If the server restarts, it restores sessions and layouts and may relaunch participating applications using their resume descriptors or trusted detection rules; otherwise it restores a shell. The docs describe application-level recovery, including re-opening a Claude Code conversation under supported conditions. They do not promise restored arbitrary memory or exactly-once execution. Reported commands can be security-sensitive, which is one reason Rex applies trust rules.</p>
+<p>This is a natural intermediate stage between a durable user session and a durable computation. A block could expose an explicit recovery class rather than every block claiming the same guarantee.</p>
+</section>
+<section id="example-an-agent-awaiting-approval" class="level3">
+<h3>Example: an agent awaiting approval</h3>
+<ol type="1">
+<li>A coding agent analyzes a repository and produces a patch. Store the patch as an immutable artifact tied to the repository revision.</li>
+<li>Test execution is a workflow step. Store the result durably.</li>
+<li>The workflow reaches an approval boundary. Persist the request, proposed action digest, authorized approver rule, deadline and stable workflow ID.</li>
+<li>OSC 7501 can signal that the agent is blocked. A new typed channel can expose the identical state. The UI displays it on any connected device.</li>
+<li>The worker may release resources if the workflow model supports waiting without holding a worker. This is different from merely keeping a PTY alive.</li>
+<li>A properly authorized user approves the exact action. The decision is recorded and delivered durably to the workflow.</li>
+<li>The workflow continues on an eligible worker, subject to the same workspace and permission constraints.</li>
+<li>If the worker fails after an external write, recovery must reconcile the effect before repeating it.</li>
+</ol>
+<p>The consequences of step 8 are critical. DBOS checkpoints protect completed steps; a crash between an external side effect and the database checkpoint can cause a step to run again. Idempotency keys, transactional writes with checkpoints, reconciliation, fencing tokens or compensating operations are required as applicable. A Git push, external deployment or payment cannot be declared exactly-once merely because a workflow engine records state.</p>
+<p>The 2026 paper <a href="https://vldb.org/cidrdb/papers/2026/p9-stonebraker.pdf">Consistency and Correctness in Data-Oriented Workflow Systems</a>, by Stonebraker, Xinjing Zhou, Peter Kraft and Li, extends the research toward workflow correctness and compensation. This is important for agents that repeatedly invoke tools with real effects.</p>
+<p>The deepest synthesis is that a computation-first environment should be able to make <strong>waiting itself durable</strong>. An agent that awaits an approval is not just a parked terminal; it can be a durable logical activity whose UI, worker and execution site can vary.</p>
+</section>
+</section>
+<section id="8-proposed-architecture" class="level2">
+<h2>8. Proposed architecture</h2>
+<p>A distributed block environment should separate identity, presentation, semantic exchange, execution and recovery. This proposal is neutral about whether Rex itself, independent projects or a composition of them provides each layer.</p>
+<pre class="text"><code>                     Mobile / desktop / agent clients
+                   Native UI | TUI | API | optional headless
+                                    |
+                  BLOCK IDENTITIES &amp; APPLICATION INTERACTION
+                          Rex-like workspace fabric
+                                    |
+                  SEMANTIC EXCHANGE: VALUES / EVENTS / CAPABILITIES
+               MIME + schemas / WIT-like interfaces + object references
+                     OSC 7501, Kitty, POSIX as adapters
+                                    |
+                   DURABLE CONTROL PLANE &amp; PLACEMENT
+              DBOS-like workflow checkpoints / queues / leases
+                    resource constraints / authorization / audit
+                         /              |              \
+                        /               |               \
+                 native / POSIX       BEAM/OTP        Wasm runtime
+                 existing apps        actors          components
+                  Linux/macOS       supervision       sandboxing
+                         \              |              /
+                         HOSTS, VMs, SANDBOXES, HARDWARE
+
+      Data plane: direct local calls, bulk streaming, authorized artifact blobs
+      Network where needed: authenticated transport, multiplexing, reconnect</code></pre>
+<p>The diagram describes a conceptual separation of concerns, not a required linear path for every call. In-process code must not have to traverse a central network or database service for local functions.</p>
+<section id="design-principles" class="level3">
+<h3>Design principles</h3>
+<ol type="1">
+<li><strong>Logical identity is independent of presentation.</strong> A block can have one, several or no user interfaces.</li>
+<li><strong>Semantics are independent of encoding.</strong> OSC and Kitty adapters can map into richer objects and events.</li>
+<li><strong>Representation is negotiated, not universally imposed.</strong> Unknown values can be carried or stored; richer interpretation is opt-in.</li>
+<li><strong>Composition is not distribution.</strong> Prefer local calls when trust, locality and performance permit.</li>
+<li><strong>Execution is runtime-neutral.</strong> Native code, Wasm, BEAM, standard processes and isolated VMs each earn their place.</li>
+<li><strong>Durability is explicit.</strong> Declare the recovery model; only participating workflows offer checkpoint semantics.</li>
+<li><strong>Authority is distinct from possession.</strong> Block IDs, session status and content hashes do not confer permission. Capabilities must be authenticated, scoped and revocable.</li>
+<li><strong>The control plane is not the hot data plane.</strong> Use durable database transactions for scheduling and consequential state; keep terminal output, image payloads and high-volume streams off the transactional critical path.</li>
+<li><strong>Network transparency must not conceal failures.</strong> Report disconnection, unavailable state, stale replicas, retry ambiguity and incompatible versions.</li>
+<li><strong>Independent usefulness is the adoption criterion.</strong> Each improvement should help users even if the next layer never arrives.</li>
+</ol>
+</section>
+<section id="example-of-a-block-descriptor-illustrative-not-a-rex-api" class="level3">
+<h3>Example of a block descriptor (illustrative, not a Rex API)</h3>
+<pre class="yaml"><code>id: block:review-agent-example
+kind: coding-agent
+interface_version: 1
+presentation: [native-ui, terminal, headless]
+produces:
+  - application/vnd.example.program-status+json
+  - image/png
+  - text/x-diff
+accepts:
+  - image/png
+  - application/vnd.example.review-request+json
+execution:
+  candidates: [native-process, supervised-worker]
+  requires: [workspace-access, git]
+  recovery: durable-workflow
+authority:
+  read_artifacts: scoped
+  approve_deploy: independent-human-required</code></pre>
+<p>This is an interface and policy sketch. A real contract would define error semantics, validation, version negotiation, event delivery, storage lifetimes, identity, access, replay protection, quotas and resource placement. A block's self-description is not trusted merely because it is formatted as YAML.</p>
+<p>A database-backed registry might store block identities, worker leases, workflow checkpoints, desired state and authorization history. Large immutable artifacts should reside in a suitable blob store, with content digests and policy metadata in the registry. Highly available control planes need quorum/partition semantics; during ambiguous ownership, fencing should prevent two workers from executing the same non-idempotent operation.</p>
+</section>
+</section>
+<section id="9-an-incremental-research-and-implementation-plan" class="level2">
+<h2>9. An incremental research and implementation plan</h2>
+<p>The following is a progression of experiments, not a forecast of Superlogical's roadmap.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Independent benefit</th>
+<th>Minimal experiment</th>
+<th>Decision gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0. Persistent remote sessions</td>
+<td>Mobile and multi-host agent supervision</td>
+<td>Disconnect/reconnect to a normal process; compare Rex and Herdr-core</td>
+<td>No loss of reachable live state</td>
+</tr>
+<tr class="even">
+<td>1. Semantic status</td>
+<td>Remove fragile screen scraping</td>
+<td>Observe OSC 7501 in Rex and herdr-core from the same test producer</td>
+<td>Consistent working/blocked/done transitions; known fallback</td>
+</tr>
+<tr class="odd">
+<td>2. Typed artifacts</td>
+<td>Share screenshots and build results without terminal encoding</td>
+<td>Two blocks exchange PNG + JSON using one typed envelope; keep Kitty adaptation</td>
+<td>Stored/forwarded unknown media without bespoke transport</td>
+</tr>
+<tr class="even">
+<td>3. Capability interfaces</td>
+<td>Discover and invoke safe operations</td>
+<td>One native and one Wasm component expose equivalent read-only contracts</td>
+<td>Type/version errors handled; access control enforced</td>
+</tr>
+<tr class="odd">
+<td>4. Durable workflows</td>
+<td>Resume queued agent work after worker failure</td>
+<td>DBOS-backed task records test results and waits for approval</td>
+<td>Recovery reuses completed checkpoints; duplicate-effect test passes</td>
+</tr>
+<tr class="even">
+<td>5. Resource-aware placement</td>
+<td>Work runs on suitable hosts</td>
+<td>Label hosts by OS, workspace, RAM, GPU and trust; queue jobs accordingly</td>
+<td>Ineligible workers never execute; safe handling of partitions</td>
+</tr>
+<tr class="odd">
+<td>6. Performance and isolation</td>
+<td>Preserve native speed and control security boundaries</td>
+<td>Compare native FFI, Wasm, local IPC, and remote calls</td>
+<td>No unnecessary boundaries; meet workload-specific budget</td>
+</tr>
+</tbody>
+</table></div>
+<p>A useful local pilot for the Khan homelab would involve one NixOS execution host, a Mac or mobile Rex client, a separate worker (optionally BEAM-supervised), and PostgreSQL for the durable workflow state. A browser screenshot, Git patch and test report would exercise data exchange; an approval request would exercise semantic status; a forced crash would exercise recovery.</p>
+<section id="proposed-failure-injection-and-performance-tests" class="level3">
+<h3>Proposed failure-injection and performance tests</h3>
+<ul>
+<li>Disconnect the iPad or Pixel from Wi-Fi during an active agent run; distinguish client reconnect from worker restart.</li>
+<li>Kill a worker after a completed checkpoint, and separately after an external operation but before recording completion.</li>
+<li>Attempt two workers on a partitioned control plane; enforce lease ownership/fencing for effects.</li>
+<li>Revoke artifact access before a mobile client reconnects. Ensure that an old object reference does not give new access (already-downloaded copies are a separate issue).</li>
+<li>Send malformed and oversized artifacts and untrusted status messages; validate, limit and quarantine as appropriate.</li>
+<li>Pass the same screenshot or structured record across local/native, Wasm and network boundaries. Measure copies, payload bytes, CPU usage, memory, p50/p95/p99 latency and throughput.</li>
+<li>Verify schema versioning, duplicate events, snapshots after reconnection, and the ability to read an older durable workflow with the correct application version.</li>
+<li>Measure workflow wait costs separately from CPU-intensive execution. Compare queue polling and durable checkpoint overhead against the latency budget.</li>
+</ul>
+<p>These tests should use controlled workloads, pinned versions and declared semantics. It would be misleading to compare an optimistic local call with a remote system that supplies stronger isolation and fault recovery without accounting for the different guarantees.</p>
+</section>
+</section>
+
+      <nav class="page-nav" aria-label="Continue reading"><a href="./execution-runtimes.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Execution</span></a><a class="next" href="./research-notes.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Research notes</span></a></nav>
+      <footer><span>Rex Distributed Computing · Research synthesis</span><a href="https://github.com/deepwatrcreatur/rex-distributed-computing">Source repository</a><a href="#top">Back to top</a></footer>
+    </article>
+  </main>
+  <script src="./site.js" defer></script>
+</body>
+</html>

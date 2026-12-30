@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portable Computation Without a Microservices Tax — Rex Distributed Computing</title>
+  <meta name="description" content="WebAssembly, BEAM, native code and the economics of language-independent component reuse.">
+  <link rel="canonical" href="https://deepwatrcreatur.github.io/rex-distributed-computing/execution-runtimes.html">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
+    <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link current" href="./execution-runtimes.html" aria-current="page">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
+  </div></nav>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+    <article id="content">
+      <header><p class="kicker">Technical deep dive</p><h1>Portable Computation Without a Microservices Tax</h1>
+      <p class="subtitle">WebAssembly, BEAM, native code and the economics of language-independent component reuse.</p><div class="meta">30 December 2026 · 6 min read</div>
+      <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
+      <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li></ol></details><section id="6-wasm-beam-native-code-and-the-economics-of-reuse" class="level2">
+<h2>6. Wasm, BEAM, native code and the economics of reuse</h2>
+<section id="what-would-make-a-new-programming-language-economical" class="level3">
+<h3>What would make a new programming language economical?</h3>
+<p>The Blood discussion exposes an important cost that code-generation improvements do not necessarily eliminate: verification and security assurance.</p>
+<p>If a new language requires recreating cryptography, compression, networking or data-processing libraries, each ecosystem must independently implement, verify, maintain and patch capabilities the industry already has. FFI is an established partial solution. A richer interoperable component model could reduce this repeated work, preserving more of the accumulated engineering assurance across language boundaries.</p>
+<p>Cryptography is a stringent example. Reuse an audited native implementation or encapsulate it behind an explicit typed capability. Do not assume that the calling language inherits the audit automatically: memory handling, secure randomness, key ownership, nonce discipline, protocol composition, compiler assumptions, side channels and deployment still need evaluation. Even Web Crypto in browsers does not make arbitrary applications secure. The <a href="https://github.com/WebAssembly/WASI-crypto">WASI cryptography proposal</a> illustrates the idea of imported crypto capabilities; its interface and implementation maturity must be checked rather than assumed universal.</p>
+</section>
+<section id="is-webassembly-a-design-that-will-last" class="level3">
+<h3>Is WebAssembly a design that will last?</h3>
+<p>Wasm emerged from browser needs and earlier experiments such as asm.js, but its architecture is not simply JavaScript extended. Core WebAssembly is a low-level, portable virtual instruction set with precisely defined semantics and isolation boundaries. It has no inherent dependency on the DOM, HTTP or JavaScript. See the <a href="https://webassembly.github.io/spec/core/intro/introduction.html">core specification introduction</a>.</p>
+<p>Its long-term appeal is that it standardizes comparatively little at the bottom:</p>
+<ul>
+<li>Compilers can target it from different languages.</li>
+<li>Portable code can be executed by different hosts.</li>
+<li>Host imports determine access to environment capabilities.</li>
+<li>It supports sandboxed plugins and embeddable computation.</li>
+<li>Ahead-of-time or just-in-time compilation permits performance-oriented implementations.</li>
+</ul>
+<p>It deliberately omits an opinionated architecture for distributed computing. That restraint may be a source of longevity. There is more uncertainty about the portability and maturity of higher-level host APIs, asynchronous conventions and the Component Model across languages.</p>
+<p>The <a href="https://component-model.bytecodealliance.org/design/wit.html">Wasm Interface Type language (WIT)</a> describes typed component contracts; the <a href="https://component-model.bytecodealliance.org/advanced/canonical-abi.html">Canonical ABI</a> defines cross-component calling conventions. These are promising because they let implementations interact without sharing the same source language. WIT does not itself define application behaviour, a network protocol or a universal vocabulary.</p>
+<p>Wasm has independent adoption incentives—web execution, portable plugins and isolation—even before widespread adoption of WIT or a universal semantic ecosystem. This gives it an evolutionary opportunity distinct from a top-down distributed object standard.</p>
+</section>
+<section id="why-beam-is-not-simply-an-alternative-to-wasm" class="level3">
+<h3>Why BEAM is not simply an alternative to Wasm</h3>
+<p>Erlang/OTP offers a much more opinionated engineering model for concurrent, fault-tolerant distributed computation. The BEAM runtime schedules lightweight processes; OTP provides established patterns for supervision, messaging, lifecycle and failure recovery. See <a href="https://www.erlang.org/docs/25/man/supervisor.html">Erlang's supervisor documentation</a>.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Wasm / Component Model</th>
+<th>BEAM / OTP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Central abstraction</td>
+<td>Portable executable module or typed component</td>
+<td>Lightweight communicating process</td>
+</tr>
+<tr class="even">
+<td>Concurrency and scheduling</td>
+<td>Runtime/host-dependent infrastructure</td>
+<td>Fundamental process model</td>
+</tr>
+<tr class="odd">
+<td>Distributed messaging</td>
+<td>Implementation or framework responsibility</td>
+<td>Built-in distributed Erlang facilities</td>
+</tr>
+<tr class="even">
+<td>Recovery</td>
+<td>Host, application or workflow system</td>
+<td>Supervised process restart</td>
+</tr>
+<tr class="odd">
+<td>Security</td>
+<td>Sandbox and host capabilities</td>
+<td>Fault isolation, not a hostile-code sandbox by default</td>
+</tr>
+<tr class="even">
+<td>Native/hardware-intensive work</td>
+<td>Possible; ISA and host boundaries matter</td>
+<td>NIFs, ports or external services often used</td>
+</tr>
+<tr class="odd">
+<td>Durable logical state</td>
+<td>Not inherent</td>
+<td>Not inherent; must be persisted separately</td>
+</tr>
+</tbody>
+</table></div>
+<p>BEAM is a more complete model of how concurrent computations should cooperate and recover. Wasm is deliberately a thinner execution substrate. Neither needs to govern the entire system.</p>
+<p>Blocks could be hosted by BEAM, native processes or a Wasm runtime, provided their externally visible interfaces and lifecycle contracts are compatible. A BEAM application could supervise a set of Wasm plugins, or a native agent could run a performance-sensitive library directly. The two systems answer different questions.</p>
+</section>
+<section id="avoid-the-microservices-trap" class="level3">
+<h3>Avoid the microservices trap</h3>
+<p>Semantic composition is a logical design choice. Network distribution is a physical deployment choice. They should not be conflated.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Boundary</th>
+<th>Typical relative overhead</th>
+<th>Appropriate use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Native static linking</td>
+<td>Lowest; optimization may inline calls</td>
+<td>Tight loops, cryptographic primitives</td>
+</tr>
+<tr class="even">
+<td>Native FFI/dynamic linking</td>
+<td>Low</td>
+<td>Reuse mature libraries under compatible ABI</td>
+</tr>
+<tr class="odd">
+<td>In-process Wasm component</td>
+<td>Variable; validation, ABI conversion, memory isolation</td>
+<td>Portable modules and sandboxed plugins</td>
+</tr>
+<tr class="even">
+<td>Local IPC or shared memory</td>
+<td>Variable; synchronization and isolation</td>
+<td>Independent failure/security domains</td>
+</tr>
+<tr class="odd">
+<td>Remote RPC</td>
+<td>Network, serialization, retries and tail latency</td>
+<td>Coarse operations with a concrete distribution benefit</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 2019 <a href="https://www.usenix.org/conference/atc19/presentation/jangda">USENIX study of browser Wasm and native code</a> reported mean slowdowns of 45% in Firefox and 55% in Chrome for its SPEC CPU workload. This is a historical, workload-specific result, not a current estimate for Wasmtime, Wasm components or all Wasm applications. New runtimes and hardware must be measured separately.</p>
+<p>Calls that move large buffers, repeatedly enter a sandbox, miss native SIMD or dedicated CPU features, or invoke many tiny remote operations may be particularly costly. Bulk operations, well-chosen interface granularity, shared buffers where safe, and native host capabilities can reduce these costs. The native C ABI remains a serious benchmark. LLVM/LTO may enable optimization across compatible compilation units but is not itself a universal typed component interface.</p>
+<p>A good architecture allows a typed capability to be implemented natively, in Wasm, behind an isolated local process or remotely as appropriate. It should disclose execution locality and failure semantics rather than pretending all calls have the cost or reliability of a local function. Compile-time composition and in-process calls should remain available where trust and performance permit.</p>
+</section>
+</section>
+
+      <nav class="page-nav" aria-label="Continue reading"><a href="./semantic-interoperability.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Semantics</span></a><a class="next" href="./durable-computation.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Durability</span></a></nav>
+      <footer><span>Rex Distributed Computing · Research synthesis</span><a href="https://github.com/deepwatrcreatur/rex-distributed-computing">Source repository</a><a href="#top">Back to top</a></footer>
+    </article>
+  </main>
+  <script src="./site.js" defer></script>
+</body>
+</html>
