@@ -13,55 +13,60 @@
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
     <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
-    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link current" href="./research-notes.html" aria-current="page">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./agent-sandboxes.html">Sandboxes</a><a class="topbar-link current" href="./research-notes.html" aria-current="page">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
     <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
   </div></nav>
-  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./agent-sandboxes.html">Sandboxes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
     <article id="content">
       <header><p class="kicker">Research journal</p><h1>Research Notes, Sources and Open Questions</h1>
-      <p class="subtitle">Historical anchors, companion volumes, questions for Superlogical and DBOS, and criteria for challenging the proposal.</p><div class="meta">30 December 2026 · 9 min read</div>
+      <p class="subtitle">Historical anchors, companion volumes, questions for Superlogical and DBOS, and criteria for challenging the proposal.</p><div class="meta">30–31 December 2026 · 9 min read</div>
       <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
       <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol></details><section id="evidence-and-origin-of-the-conversation" class="level2">
 <h2>Evidence and origin of the conversation</h2>
 <p>The following public conversations are useful historical anchors.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Date</th>
 <th>Source</th>
 <th>Relevance and evidence quality</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>29 July 2026</td>
 <td><a href="https://x.com/qianl_cs/status/2082517373626855626">Qian Li's reply to Hashimoto on X</a></td>
 <td>In the supplied screenshot, Li congratulates Hashimoto and asks whether durable workflows could serve Superlogical's session layer. Anwer Khan replies in support, connecting the idea to Stonebraker's argument for placing state in databases. The direct X page was not retrievable; the screenshot is the evidence for the exchange.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>6 October 2026</td>
 <td><a href="https://mitchellh.com/writing/program-status-osc7501">Hashimoto: A Terminal Protocol for Program Status</a></td>
 <td>Primary technical rationale for a generic semantic status signal using the existing PTY channel.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>December 2026</td>
 <td><a href="https://www.superlogical.com/updates/rex-available-to-everyone">Superlogical: Rex is now available to everyone</a></td>
 <td>Public release and scripting/agent interaction capabilities.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>21 December 2026</td>
 <td><a href="https://x.com/mitchellh/status/2135139540893577598">Hashimoto's demonstration of non-terminal blocks</a> (<a href="https://teapawt.org/mitchellh/status/2135139540893577598">indexed mirror</a>)</td>
 <td>Filesystem and data-viewer blocks implemented through the Block SDK; structured calls, cross-host drag-and-drop and optional UI paradigms. Replies also indicate ambitions beyond tmux, with Plan 9 and NeWS as suggestive comparisons. Treat public statements as ambition, not completed implementation.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>December 2026</td>
 <td><a href="https://x.com/deepwatrcreatur/status/2137914892631802058">Anwer Khan's X discussion</a></td>
 <td>Prompted discussion of HSVSphere's critique of existing computing abstractions and Hashimoto's pragmatic engineering philosophy. The supplied screenshot and conversation, not a complete retrieved thread, underpin the interpretation here.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>December 2026</td>
 <td><a href="https://herdr.dev/core/">herdr-core documentation</a> and <a href="https://github.com/herdrdev/herdr-core">source repository</a></td>
 <td>Independent, documented consumption of OSC 7501 and exposure of semantic status through an API.</td>
+</tr>
+<tr>
+<td>1995–2003 (revisited 31 Dec 2026)</td>
+<td><a href="https://tunes.org/papers/WhyNewOS/WhyNewOS.html">François-René Rideau, <em>Why a New OS?</em> (TUNES)</a></td>
+<td>Historical critique of file/process/application silos and manual persistence/distribution; informs Section 12's analysis of why modern agent sandboxes default to Linux microVMs with credential brokers instead of clean-slate reflective runtimes.</td>
 </tr>
 </tbody>
 </table></div>
@@ -149,6 +154,13 @@
 <li><a href="https://www.csail.mit.edu/research/dbos-database-oriented-operating-system">MIT CSAIL, DBOS research project</a>.</li>
 <li><a href="https://docs.dbos.dev/architecture">DBOS, Architecture</a> and <a href="https://www.dbos.dev/durable-execution">Durable Execution</a>.</li>
 <li><a href="https://vldb.org/cidrdb/papers/2026/p9-stonebraker.pdf">Stonebraker, Zhou, Kraft and Li, Consistency and Correctness in Data-Oriented Workflow Systems, CIDR 2026</a>.</li>
+<li><a href="https://tunes.org/papers/WhyNewOS/WhyNewOS.html">François-René Rideau, Why a New OS? (TUNES Project)</a>.</li>
+<li><a href="https://firecracker-microvm.github.io/">AWS Firecracker MicroVM</a>.</li>
+<li><a href="https://e2b.dev/docs">E2B Sandbox Documentation</a>.</li>
+<li><a href="https://modal.com/docs/guide/sandbox">Modal Sandboxes Guide</a>.</li>
+<li><a href="https://sprites.dev/">Fly.io Sprites</a>.</li>
+<li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic Engineering, Beyond Permission Prompts: Making Claude Code More Secure and Autonomous (Sandboxing)</a>.</li>
+<li><a href="https://github.com/microvm-nix/microvm.nix">microvm.nix — Declarative NixOS MicroVMs</a>.</li>
 </ul>
 </section>
 <section id="handoff-for-future-research-agents" class="level2">
@@ -157,7 +169,7 @@
 <p>No code, repository or deployment was changed in creating this research synthesis.</p>
 </section>
 
-      <nav class="page-nav" aria-label="Continue reading"><a href="./durable-computation.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Durability</span></a><a class="next" href="./report.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Full report</span></a></nav>
+      <nav class="page-nav" aria-label="Continue reading"><a href="./agent-sandboxes.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Sandboxes</span></a><a class="next" href="./report.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Full report</span></a></nav>
       <footer><span>Rex Distributed Computing · Research synthesis</span><a href="https://github.com/deepwatrcreatur/rex-distributed-computing">Source repository</a><a href="#top">Back to top</a></footer>
     </article>
   </main>

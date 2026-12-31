@@ -13,15 +13,15 @@
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
     <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
-    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link current" href="./execution-runtimes.html" aria-current="page">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link current" href="./execution-runtimes.html" aria-current="page">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./agent-sandboxes.html">Sandboxes</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
     <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
   </div></nav>
-  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#what-would-make-a-new-programming-language-economical">What would make a new programming language economical?</a></li><li><a href="#is-webassembly-a-design-that-will-last">Is WebAssembly a design that will last?</a></li><li><a href="#why-beam-is-not-simply-an-alternative-to-wasm">Why BEAM is not simply an alternative to Wasm</a></li><li><a href="#avoid-the-microservices-trap">Avoid the microservices trap</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./agent-sandboxes.html">Sandboxes</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
     <article id="content">
       <header><p class="kicker">Technical deep dive</p><h1>Portable Computation Without a Microservices Tax</h1>
-      <p class="subtitle">WebAssembly, BEAM, native code and the economics of language-independent component reuse.</p><div class="meta">30 December 2026 · 6 min read</div>
+      <p class="subtitle">WebAssembly, BEAM, native code and the economics of language-independent component reuse.</p><div class="meta">30–31 December 2026 · 6 min read</div>
       <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
-      <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li></ol></details><section id="6-wasm-beam-native-code-and-the-economics-of-reuse" class="level2">
+      <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#what-would-make-a-new-programming-language-economical">What would make a new programming language economical?</a></li><li><a href="#is-webassembly-a-design-that-will-last">Is WebAssembly a design that will last?</a></li><li><a href="#why-beam-is-not-simply-an-alternative-to-wasm">Why BEAM is not simply an alternative to Wasm</a></li><li><a href="#avoid-the-microservices-trap">Avoid the microservices trap</a></li></ol></details><section id="6-wasm-beam-native-code-and-the-economics-of-reuse" class="level2">
 <h2>6. Wasm, BEAM, native code and the economics of reuse</h2>
 <section id="what-would-make-a-new-programming-language-economical" class="level3">
 <h3>What would make a new programming language economical?</h3>
@@ -49,44 +49,44 @@
 <p>Erlang/OTP offers a much more opinionated engineering model for concurrent, fault-tolerant distributed computation. The BEAM runtime schedules lightweight processes; OTP provides established patterns for supervision, messaging, lifecycle and failure recovery. See <a href="https://www.erlang.org/docs/25/man/supervisor.html">Erlang's supervisor documentation</a>.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Property</th>
 <th>Wasm / Component Model</th>
 <th>BEAM / OTP</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Central abstraction</td>
 <td>Portable executable module or typed component</td>
 <td>Lightweight communicating process</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Concurrency and scheduling</td>
 <td>Runtime/host-dependent infrastructure</td>
 <td>Fundamental process model</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Distributed messaging</td>
 <td>Implementation or framework responsibility</td>
 <td>Built-in distributed Erlang facilities</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Recovery</td>
 <td>Host, application or workflow system</td>
 <td>Supervised process restart</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Security</td>
 <td>Sandbox and host capabilities</td>
 <td>Fault isolation, not a hostile-code sandbox by default</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Native/hardware-intensive work</td>
 <td>Possible; ISA and host boundaries matter</td>
 <td>NIFs, ports or external services often used</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable logical state</td>
 <td>Not inherent</td>
 <td>Not inherent; must be persisted separately</td>
@@ -101,34 +101,34 @@
 <p>Semantic composition is a logical design choice. Network distribution is a physical deployment choice. They should not be conflated.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Boundary</th>
 <th>Typical relative overhead</th>
 <th>Appropriate use</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Native static linking</td>
 <td>Lowest; optimization may inline calls</td>
 <td>Tight loops, cryptographic primitives</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Native FFI/dynamic linking</td>
 <td>Low</td>
 <td>Reuse mature libraries under compatible ABI</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>In-process Wasm component</td>
 <td>Variable; validation, ABI conversion, memory isolation</td>
 <td>Portable modules and sandboxed plugins</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Local IPC or shared memory</td>
 <td>Variable; synchronization and isolation</td>
 <td>Independent failure/security domains</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Remote RPC</td>
 <td>Network, serialization, retries and tail latency</td>
 <td>Coarse operations with a concrete distribution benefit</td>

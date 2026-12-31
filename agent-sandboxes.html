@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Sandboxes, Linux MicroVMs and Typed Work Units — Rex Distributed Computing</title>
+  <meta name="description" content="Why modern agent sandboxes stop at microVMs plus credential brokers, how Rex blocks layer above Linux without a TUNES migration wall, and why typed work units remain hard today.">
+  <link rel="canonical" href="https://deepwatrcreatur.github.io/rex-distributed-computing/agent-sandboxes.html">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+  <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
+    <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link current" href="./agent-sandboxes.html" aria-current="page">Sandboxes</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
+  </div></nav>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#the-tunes-lesson-applied-to-agent-sandboxes">The TUNES lesson applied to agent sandboxes</a></li><li><a href="#what-practitioners-actually-do-today">What practitioners actually do today</a></li><li><a href="#why-linux-microvms-remain-layer-1and-where-rex-blocks-fit">Why Linux microVMs remain Layer 1—and where Rex blocks fit</a></li><li><a href="#moving-the-agent-out-of-the-shell-typed-work-units">Moving the agent out of the shell: typed Work Units</a></li><li><a href="#why-this-is-hard-today">Why this is hard today</a></li><li><a href="#expected-impact-on-token-efficiency-and-operational-entropy">Expected impact on token efficiency and operational entropy</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+    <article id="content">
+      <header><p class="kicker">Technical deep dive</p><h1>Agent Sandboxes, Linux MicroVMs and Typed Work Units</h1>
+      <p class="subtitle">Why modern agent sandboxes stop at microVMs plus credential brokers, how Rex blocks layer above Linux without a TUNES migration wall, and why typed work units remain hard today.</p><div class="meta">30–31 December 2026 · 8 min read</div>
+      <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
+      <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#the-tunes-lesson-applied-to-agent-sandboxes">The TUNES lesson applied to agent sandboxes</a></li><li><a href="#what-practitioners-actually-do-today">What practitioners actually do today</a></li><li><a href="#why-linux-microvms-remain-layer-1and-where-rex-blocks-fit">Why Linux microVMs remain Layer 1—and where Rex blocks fit</a></li><li><a href="#moving-the-agent-out-of-the-shell-typed-work-units">Moving the agent out of the shell: typed Work Units</a></li><li><a href="#why-this-is-hard-today">Why this is hard today</a></li><li><a href="#expected-impact-on-token-efficiency-and-operational-entropy">Expected impact on token efficiency and operational entropy</a></li></ol></details><section id="12-agent-sandboxes-linux-microvms-and-typed-work-units" class="level2">
+<h2>12. Agent sandboxes, Linux microVMs and typed work units</h2>
+<p><em>Added 31 December 2026.</em> The preceding sections examine how Rex blocks, semantic protocols and durable workflows could evolve a terminal multiplexer into a distributed operating environment. A concrete test case for these ideas is already unfolding in industry: <strong>how coding agents are sandboxed and orchestrated today</strong>.</p>
+<section id="the-tunes-lesson-applied-to-agent-sandboxes" class="level3">
+<h3>The TUNES lesson applied to agent sandboxes</h3>
+<p>In <a href="https://tunes.org/papers/WhyNewOS/WhyNewOS.html"><em>Why a New OS?</em></a>, François-René "Faré" Rideau argued that conventional operating systems force programmers into brittle silos—separating languages from the OS, flattening structured objects into byte streams, and pushing persistence, security and distribution onto every individual application. The diagnosis remains strikingly relevant to multi-agent systems.</p>
+<p>Yet TUNES also illustrates the decisive constraint of <strong>migration economics</strong>: a clean-slate operating system that discards Unix forfeits decades of compilers, debuggers, kernels, drivers and package repositories. Nobody can migrate a real engineering workflow onto it in one leap.</p>
+<p>Agent sandbox startups face the exact same trap today. Even when a team recognizes that raw shells inside disposable virtual machines are an awkward abstraction for autonomous agents, any vendor proposing a wholly new runtime without an incremental migration path struggles to capture real developer workloads.</p>
+</section>
+<section id="what-practitioners-actually-do-today" class="level3">
+<h3>What practitioners actually do today</h3>
+<p>Rather than replacing Linux, the prevailing 2025–2026 agent sandbox architecture combines three established pieces:</p>
+<ol type="1">
+<li><strong>Isolated Linux execution substrates.</strong> Platforms provision lightweight virtual machines or hardened containers so untrusted agent commands cannot compromise the host:
+<ul>
+<li><a href="https://firecracker-microvm.github.io/">AWS Firecracker</a> microVMs with dedicated Linux kernels (used by <a href="https://e2b.dev/docs">E2B</a> and <a href="https://sprites.dev/">Fly.io Sprites</a>, including snapshot/pause lifecycles).</li>
+<li>User-space kernels such as gVisor or container sandboxes (e.g., <a href="https://modal.com/docs/guide/sandbox">Modal Sandboxes</a>, especially for GPU workloads).</li>
+<li>Host OS sandboxing (such as <a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic's Claude Code sandboxing</a> combining filesystem/process isolation with a controlled network proxy).</li>
+</ul></li>
+<li><strong>Credential brokers and deny-by-default egress proxies.</strong> To defend against indirect prompt injection and secret exfiltration, raw API keys and tokens are kept outside the guest VM. Outbound HTTP/TLS requests pass through a host-side proxy that enforces domain allowlists and injects scoped credentials on the fly.</li>
+<li><strong>A raw byte-stream execution interface.</strong> Above those isolation walls, however, the interface exposed to the agent is still overwhelmingly a traditional POSIX shell (<code>ssh</code>, container <code>exec</code>, or an HTTP <code>/exec</code> endpoint returning <code>{stdout, stderr, exit_code}</code>), supplemented by ad-hoc MCP tool servers, git branches or chat wrappers.</li>
+</ol>
+<p>In short, the industry has largely solved <strong>containment</strong> (microVMs + egress proxies) while leaving <strong>execution semantics and multi-worker coordination</strong> trapped at the raw byte-stream layer.</p>
+</section>
+<section id="why-linux-microvms-remain-layer-1and-where-rex-blocks-fit" class="level3">
+<h3>Why Linux microVMs remain Layer 1—and where Rex blocks fit</h3>
+<p>Re-architecting agent workflows around Rex blocks does <strong>not</strong> mean discarding Linux. Linux and KVM remain the right substrate for hardware isolation, filesystems, namespaces and running unmodified toolchains (<code>git</code>, <code>cargo</code>, <code>clang</code>, <code>pytest</code>, <code>nix</code>). The architectural separation is three-layered:</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Responsibility</th>
+<th>Concrete substrate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Isolation &amp; unmodified binaries</strong></td>
+<td>Hardware virtualization, filesystem isolation, cgroups, unmodified compilers and tools</td>
+<td>Linux microVM (<strong>NixOS</strong> <a href="https://github.com/microvm-nix/microvm.nix"><code>microvm.nix</code></a> or <strong>Ubuntu</strong> Firecracker/QEMU)</td>
+</tr>
+<tr>
+<td><strong>2. Addressable work &amp; semantics</strong></td>
+<td>Typed work units, durable resumable sessions, structured status/receipts (<code>OSC 7501</code>/<code>7577</code> adapters + RPC), scoped capabilities, NAT-resilient transport</td>
+<td><strong>Rex blocks</strong> + identity-addressed transport (e.g., <code>iroh</code>) + lightweight non-LLM block runner</td>
+</tr>
+<tr>
+<td><strong>3. Coordination &amp; human oversight</strong></td>
+<td>Task DAG, lease ownership, review/approval gates, terminal/mobile/chat views</td>
+<td>Durable queue (e.g., <code>beads-q</code> / DBOS), fleet board, mobile Rex or chat UI</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice that Layer 2 is <strong>substrate-agnostic</strong>: the same block runner can execute inside an Ubuntu microVM, a NixOS microVM, a bare Linux workstation or a remote macOS host. That preserves the TUNES migration path without forfeiting the Linux ecosystem.</p>
+<p>Between Ubuntu and NixOS at Layer 1, the trade-off is pragmatic:</p>
+<ul>
+<li><strong>Ubuntu microVMs</strong> minimize friction for general cloud images and existing developer habits, but mutable root filesystems drift over time and duplicate dependencies across parallel workers.</li>
+<li><strong>NixOS microVMs</strong> (via <a href="https://github.com/microvm-nix/microvm.nix"><code>microvm.nix</code></a>) are particularly well suited to agent fleets: many microVMs can share a single read-only <code>/nix/store</code> over <code>virtiofs</code>, attach tiny ephemeral git-worktree overlays, pin exact per-task toolchains via <code>flake.lock</code>, and tear down cleanly without image-rebuild lag.</li>
+</ul>
+</section>
+<section id="moving-the-agent-out-of-the-shell-typed-work-units" class="level3">
+<h3>Moving the agent out of the shell: typed Work Units</h3>
+<p>In today's common pattern, an agent harness runs <em>inside</em> the sandbox acting as a human stand-in typing into a PTY: it reads prose instructions, translates them into shell commands, ingests thousands of lines of compiler/test scrollback into its context window, and summarizes the outcome back into prose for a human or coordinator.</p>
+<p>With typed <strong>Work Units</strong> dispatched to Rex blocks inside a microVM, deterministic work separates from probabilistic reasoning:</p>
+<ul>
+<li><strong>The LLM need not live inside the microVM.</strong> The microVM runs a small, deterministic block runner (zero LLM tokens) that provisions the worktree and toolchain, runs bounded commands, enforces output policies and emits structured receipts.</li>
+<li><strong>The LLM is invoked only where judgment or code generation is required</strong>, receiving a compact typed receipt and fetching raw log slices by block reference only on demand.</li>
+</ul>
+<p>Consider an illustrative Work Unit specification and receipt (<strong>hypothetical interface</strong>, not a shipped Rex API):</p>
+<pre class="json"><code>{
+  &quot;work_unit_id&quot;: &quot;wu-2026-12-31-bench-smoke&quot;,
+  &quot;task_ref&quot;: &quot;dbox-xqb&quot;,
+  &quot;substrate&quot;: {
+    &quot;type&quot;: &quot;nixos-microvm&quot;,
+    &quot;flake&quot;: &quot;github:example/repo#&lt;rev&gt;#default&quot;,
+    &quot;repo_mount&quot;: { &quot;branch&quot;: &quot;research/08-benchmarks&quot;, &quot;mode&quot;: &quot;worktree&quot; },
+    &quot;capabilities&quot;: { &quot;network&quot;: &quot;none&quot;, &quot;gpu&quot;: &quot;render-node-0&quot;, &quot;secrets&quot;: [] }
+  },
+  &quot;steps&quot;: [
+    { &quot;id&quot;: &quot;smoke&quot;,  &quot;kind&quot;: &quot;exec&quot;,   &quot;cmd&quot;: [&quot;bash&quot;, &quot;experiments/08-benchmarks/run.sh&quot;, &quot;smoke&quot;] },
+    { &quot;id&quot;: &quot;docs&quot;,   &quot;kind&quot;: &quot;exec&quot;,   &quot;cmd&quot;: [&quot;python3&quot;, &quot;scripts/check_docs.py&quot;] },
+    { &quot;id&quot;: &quot;policy&quot;, &quot;kind&quot;: &quot;policy&quot;, &quot;deny_regex&quot;: &quot;/home/|/Users/&quot; }
+  ],
+  &quot;on_failure&quot;: { &quot;escalate_to&quot;: &quot;coder-agent&quot;, &quot;context_budget_tokens&quot;: 2000 }
+}</code></pre>
+<pre class="json"><code>{
+  &quot;work_unit_id&quot;: &quot;wu-2026-12-31-bench-smoke&quot;,
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;duration_ms&quot;: 14200,
+  &quot;steps&quot;: [
+    {
+      &quot;id&quot;: &quot;smoke&quot;,
+      &quot;exit_code&quot;: 1,
+      &quot;summary&quot;: &quot;4k-175-scroll failed height check: expected 2160, got 2159&quot;,
+      &quot;log_ref&quot;: &quot;block:example-run#L412-L445&quot;
+    }
+  ],
+  &quot;diff_stat&quot;: { &quot;files&quot;: 2, &quot;insertions&quot;: 14, &quot;deletions&quot;: 3 },
+  &quot;artifacts&quot;: [{ &quot;path&quot;: &quot;results/smoke.csv&quot;, &quot;sha256&quot;: &quot;02259f55...&quot; }]
+}</code></pre>
+<p>If every predicate passes, zero LLM tokens are spent on setup, verification, policy checks, queue updates or teardown. If a step fails, the coding agent receives a few dozen tokens of structured diagnostic plus an addressable <code>block:</code> reference to inspect deeper lines—while a human can still attach interactively to the exact live block if debugging requires a terminal.</p>
+</section>
+<section id="why-this-is-hard-today" class="level3">
+<h3>Why this is hard today</h3>
+<p>If typed Work Units over Linux microVMs are cleaner than raw shells, why do most teams still deploy shell-in-a-VM setups? Five structural obstacles explain the gap:</p>
+<ol type="1">
+<li><strong>The existing toolchain speaks unstructured text.</strong> Compilers, test runners, build systems and package managers (<code>gcc</code>, <code>cargo</code>, <code>nix</code>, <code>pytest</code>, <code>git</code>, <code>xcodebuild</code>) overwhelmingly emit human-oriented ANSI streams with inconsistent conventions. Producing reliable typed receipts requires per-tool adapters or upstream structured formats (JSON, SARIF, JUnit XML, OSC 7501).</li>
+<li><strong>Interactive workflows resist pure request/response RPC.</strong> Debuggers, REPLs, permission prompts, long-running dev servers and GUI/Wayland bridges do not fit neatly into stateless <code>/exec</code> calls. A useful primitive must behave simultaneously as a <strong>typed RPC endpoint</strong> and a <strong>live attachable session</strong>—a combination few runtimes provide cleanly.</li>
+<li><strong>Capability attenuation beyond HTTP is still immature.</strong> Credential brokers work well for outbound HTTPS API keys, because HTTP headers are easy to intercept and rewrite. Real engineering tasks also require scoped git pushes, SSH/signing keys, hardware device nodes (specific GPUs) or OS permissions (e.g., macOS Screen Recording/Accessibility) that cannot be brokered with a simple HTTP header swap.</li>
+<li><strong>Protocol and SDK fragmentation.</strong> Each sandbox provider ships a bespoke control API and snapshot model. Without a shared open contract for Work Units, artifact digests and block references across local workstations, cloud microVMs and remote hosts, orchestrators fall back to the lowest common denominator: POSIX shell over SSH or REST <code>/exec</code>.</li>
+<li><strong>Commercial adoption incentives favor "time to first shell."</strong> A startup selling <em>"Ubuntu microVM in 150 ms with an egress credential proxy"</em> immediately satisfies enterprise security checklists and runs every existing CLI agent unmodified. Refactoring harnesses, tools and build pipelines around typed Work Units requires coordinated changes across layers that no single vendor owns.</li>
+</ol>
+</section>
+<section id="expected-impact-on-token-efficiency-and-operational-entropy" class="level3">
+<h3>Expected impact on token efficiency and operational entropy</h3>
+<p>The following estimates are <strong>architectural hypotheses</strong>, not controlled benchmark results; measuring them requires the A/B protocol below.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Current shell-in-VM pattern</th>
+<th>Typed Work Units + Rex blocks</th>
+<th>Hypothesized effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Orchestration &amp; setup chatter</strong></td>
+<td>Agent reads repo norms, manages worktrees, claims tasks, runs sanity checks via prose/bash</td>
+<td>Runner owns <code>lease → mount → run → verify → teardown → update</code> deterministically</td>
+<td><strong>~80–100% reduction</strong> on setup/teardown/verification turns (approaches 0 tokens when passing)</td>
+</tr>
+<tr>
+<td><strong>Build &amp; test log context</strong></td>
+<td>Raw stdout/stderr (often 2k–30k tokens) enters chat history and is re-sent on every subsequent turn</td>
+<td>Compact structured receipt (100–400 tokens) + on-demand <code>block_ref</code> slice</td>
+<td><strong>~5×–20× smaller tool output</strong>; roughly <strong>50–80% fewer total input tokens</strong> on build/test-heavy loops</td>
+</tr>
+<tr>
+<td><strong>Code reading &amp; diff authoring</strong></td>
+<td>LLM reads source files and synthesizes code changes</td>
+<td>Unchanged</td>
+<td><strong>~0% reduction</strong> (irreducible core reasoning work; modest <strong>~15–30%</strong> net savings on pure reading/writing tasks)</td>
+</tr>
+<tr>
+<td><strong>Workflow &amp; environment entropy</strong></td>
+<td>Probabilistic LLM executes rigid state transitions; ad-hoc toolchains, leaked temp dirs, stale queue states, accidental wrong GPU/compiler</td>
+<td>Declarative <code>flake.lock</code> + device allowlist + deterministic lifecycle state machine</td>
+<td><strong>Sharp drop in state drift</strong>; an LLM cannot forget to release a lease, commit forbidden files or select the wrong compiler/GPU</td>
+</tr>
+<tr>
+<td><strong>Context pollution</strong></td>
+<td>Long terminal scrollback degrades model attention over multi-turn runs</td>
+<td>Tight context focused on code diff + failing assertion</td>
+<td>Lower retry rate and less reasoning drift over long tasks</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How to test and falsify these hypotheses:</strong> Run controlled A/B trials on identical multi-step repository tasks (such as cross-compiling a module, running a benchmark matrix and passing documentation/sanitization checks) comparing (A) an unmodified CLI coding agent in a shell-only microVM against (B) the same model fed deterministic Work Unit receipts over Rex blocks. Record total input/output tokens, wall-clock duration, pass rate on first attempt, retry count and post-run workspace/queue hygiene violations. If receipt-generation adapter maintenance outweighs token and reliability gains on real repos, the typed Work Unit boundary should remain narrow (limited to high-volume build/test/CI loops) rather than universal.</p>
+</section>
+</section>
+
+      <nav class="page-nav" aria-label="Continue reading"><a href="./durable-computation.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Durability</span></a><a class="next" href="./research-notes.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Research notes</span></a></nav>
+      <footer><span>Rex Distributed Computing · Research synthesis</span><a href="https://github.com/deepwatrcreatur/rex-distributed-computing">Source repository</a><a href="#top">Back to top</a></footer>
+    </article>
+  </main>
+  <script src="./site.js" defer></script>
+</body>
+</html>

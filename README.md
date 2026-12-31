@@ -2,7 +2,7 @@
 
 **From Multiplexer to Distributed Operating Environment**
 
-Research synthesis on Rex, evolving semantics, portable computation and database-backed execution (30 December 2026).
+Research synthesis on Rex, evolving semantics, portable computation, database-backed execution and agent sandboxes (30–31 December 2026).
 
 [Read the research collection](https://deepwatrcreatur.github.io/rex-distributed-computing/)
 
@@ -14,6 +14,7 @@ This is independent exploratory research, not a Superlogical roadmap or benchmar
 - [Semantics](semantic-interoperability.html) — Nushell, OSC 7501, CORBA, the web, Rex blocks and typed exchange.
 - [Execution](execution-runtimes.html) — Wasm, BEAM, native code and composability without mandatory networking.
 - [Durability](durable-computation.html) — DBOS, scheduling, proposed architecture and experimental plan.
+- [Sandboxes](agent-sandboxes.html) — TUNES migration lessons, Linux/NixOS microVMs, typed work units and why this is hard today.
 - [Research notes](research-notes.html) — original exchanges, sources and open questions.
 - [Full report](report.html) — the complete monograph.
 - [Canonical Markdown](rex-semantic-distributed-computing.md) — source for future research agents.

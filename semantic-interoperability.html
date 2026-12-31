@@ -13,13 +13,13 @@
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
     <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
-    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link current" href="./semantic-interoperability.html" aria-current="page">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link current" href="./semantic-interoperability.html" aria-current="page">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./agent-sandboxes.html">Sandboxes</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
     <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
   </div></nav>
-  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./agent-sandboxes.html">Sandboxes</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
     <article id="content">
       <header><p class="kicker">Technical deep dive</p><h1>From Streams to Semantic Interoperability</h1>
-      <p class="subtitle">Why specialized terminal standards can be the first step toward typed exchange, and what Rex blocks could learn from the web.</p><div class="meta">30 December 2026 · 12 min read</div>
+      <p class="subtitle">Why specialized terminal standards can be the first step toward typed exchange, and what Rex blocks could learn from the web.</p><div class="meta">30–31 December 2026 · 12 min read</div>
       <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
       <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li></ol></details><section id="1-the-architectural-disagreement" class="level2">
 <h2>1. The architectural disagreement</h2>
@@ -39,7 +39,7 @@
 <p>The strongest architectural critique is that <strong>network transparency does not imply semantic transparency</strong>. Making a program usable remotely does not necessarily make its outputs addressable, machine-understandable or composable with other programs. A collection of superb remote applications could still consist of semantic silos.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Dimension</th>
 <th>Traditional Unix</th>
 <th>Nushell</th>
@@ -47,31 +47,31 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Primary contribution</td>
 <td>Composable byte streams and processes</td>
 <td>Structured values and transformations</td>
 <td>Persistent distributed application interaction</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Installed-base compatibility</td>
 <td>Foundational</td>
 <td>Mixed at boundaries</td>
 <td>Strong for terminal applications</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Location transparency</td>
 <td>Not inherent</td>
 <td>Not its central purpose</td>
 <td>Central product goal</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Typed data exchange</td>
 <td>Conventions layered above pipes</td>
 <td>Core within Nu</td>
 <td>Structured APIs emerging; general contract still to be established</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable computation</td>
 <td>Application-specific</td>
 <td>Application-specific</td>
@@ -105,34 +105,34 @@
 <p>The counterfactual is especially useful:</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th></th>
 <th>OSC 7501</th>
 <th>Generalized semantic event channel</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Initial integration</td>
 <td>Emit and consume a small protocol</td>
 <td>Adopt common transport and event contracts</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Existing terminal ecosystem</td>
 <td>Immediately relevant</td>
 <td>Adapters or native integration needed</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Semantic scope</td>
 <td>Program status</td>
 <td>Arbitrary typed events</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Adoption requirement</td>
 <td>A producer and a consumer</td>
 <td>More infrastructure and coordination</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Long-run architectural ceiling</td>
 <td>Specialized</td>
 <td>Higher, if shared conventions emerge</td>
@@ -195,37 +195,37 @@ Computation-first:  block identity + computation + state + interfaces
 <p>A block is potentially a computational entity that can be observed and interacted with through several presentations, rather than a presentation container to which computation is attached.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Historical abstraction</th>
 <th>What it contributes to the block idea</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Browser tab</td>
 <td>An interchangeable human-facing interaction surface</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Process</td>
 <td>Executing program, with resources and isolation</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Actor / OTP process</td>
 <td>Identity, messages, state and supervision</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Live object</td>
 <td>State, behaviour and methods</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Wasm component</td>
 <td>Portable implementation and typed interface</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Plan 9 resource</td>
 <td>Location-independent naming and access</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable workflow</td>
 <td>Stable logical identity spanning worker failures</td>
 </tr>
@@ -259,34 +259,34 @@ Computation-first:  block identity + computation + state + interfaces
 <h3>Five separate contracts</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Contract</th>
 <th>Example</th>
 <th>Mechanism</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Generic exchange</td>
 <td>Route, retrieve, store, stream</td>
 <td>Message envelope and transport</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Representation</td>
 <td>PNG, JSON, Arrow record batch</td>
 <td>Media type and encoding</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Semantic structure</td>
 <td>Program status v1, build result v2</td>
 <td>Versioned schema or typed interface</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Behaviour</td>
 <td>Approve, cancel, resize, query</td>
 <td>Explicit, discoverable capability</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Authority</td>
 <td>Who may read or invoke it?</td>
 <td>Authentication, scoped authorization and audit</td>
@@ -300,33 +300,33 @@ Computation-first:  block identity + computation + state + interfaces
 <h3>Preserve adapters, not artificial boundaries</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Existing mechanism</th>
 <th>Generalized counterpart</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>OSC 7501</td>
 <td>Program-status event and state snapshot</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Kitty graphics</td>
 <td>Image artifact + optional terminal renderer</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Clipboard conventions</td>
 <td>Typed transferable value with access policy</td>
 </tr>
-<tr class="even">
+<tr>
 <td>File transfer</td>
 <td>Blob or file reference with explicit lifetime</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>App-specific JSON RPC</td>
 <td>Discoverable, versioned operations</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Terminal resume command</td>
 <td>Resume descriptor or durable execution ID</td>
 </tr>

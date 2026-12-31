@@ -13,13 +13,13 @@
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
     <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
-    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link current" href="./durable-computation.html" aria-current="page">Durability</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link current" href="./durable-computation.html" aria-current="page">Durability</a><a class="topbar-link" href="./agent-sandboxes.html">Sandboxes</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link" href="./report.html">Full report</a></div>
     <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
   </div></nav>
-  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./agent-sandboxes.html">Sandboxes</a></li><li><a href="./research-notes.html">Research notes</a></li><li><a href="./report.html">Full report</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
     <article id="content">
       <header><p class="kicker">Technical deep dive</p><h1>Durable Computation, Scheduling and Placement</h1>
-      <p class="subtitle">DBOS and Rex: the distinction between session persistence, durable workflow execution and scheduling in a distributed system.</p><div class="meta">30 December 2026 · 12 min read</div>
+      <p class="subtitle">DBOS and Rex: the distinction between session persistence, durable workflow execution and scheduling in a distributed system.</p><div class="meta">30–31 December 2026 · 12 min read</div>
       <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
       <div class="callout amber"><span class="callout-label">Research status</span><p>Exploratory architecture and sourced observations, not a Superlogical roadmap or benchmark report. The proposed interfaces and execution layers are hypothetical.</p></div><details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li></ol></details><section id="7-dbos-durable-workflows-and-scheduling" class="level2">
 <h2>7. DBOS, durable workflows and scheduling</h2>
@@ -40,24 +40,24 @@
 <h3>Three different meanings of scheduling</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Layer</th>
 <th>Decision</th>
 <th>Natural implementation</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>CPU/runtime</td>
 <td>Which runnable computation gets CPU time?</td>
 <td>Linux/macOS scheduler; BEAM schedulers</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cluster placement</td>
 <td>Which eligible machine should host work?</td>
 <td>Resource-aware placement and admission controller</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable workflow</td>
 <td>Which operation is ready; when should it retry or resume?</td>
 <td>DBOS-style queue, workflow and checkpoint state</td>
@@ -71,34 +71,34 @@
 <h3>Five meanings of persistence</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Guarantee</th>
 <th>Failure survived</th>
 <th>What it does not guarantee</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Client reconnection</td>
 <td>Mobile app closes, device roams</td>
 <td>Server survives</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Persistent live process</td>
 <td>Human disconnects</td>
 <td>Host crash preserves process memory</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Session restoration</td>
 <td>Multiplexer server restarts</td>
 <td>Every app operation resumes exactly</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Durable workflow</td>
 <td>Worker fails between steps</td>
 <td>Arbitrary memory or external effects restored</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Process/VM checkpoint</td>
 <td>Compatible runtime or VM restored from snapshot</td>
 <td>Portable migration and universal side-effect consistency</td>
@@ -197,7 +197,7 @@ authority:
 <p>The following is a progression of experiments, not a forecast of Superlogical's roadmap.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Stage</th>
 <th>Independent benefit</th>
 <th>Minimal experiment</th>
@@ -205,43 +205,43 @@ authority:
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>0. Persistent remote sessions</td>
 <td>Mobile and multi-host agent supervision</td>
 <td>Disconnect/reconnect to a normal process; compare Rex and Herdr-core</td>
 <td>No loss of reachable live state</td>
 </tr>
-<tr class="even">
+<tr>
 <td>1. Semantic status</td>
 <td>Remove fragile screen scraping</td>
 <td>Observe OSC 7501 in Rex and herdr-core from the same test producer</td>
 <td>Consistent working/blocked/done transitions; known fallback</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>2. Typed artifacts</td>
 <td>Share screenshots and build results without terminal encoding</td>
 <td>Two blocks exchange PNG + JSON using one typed envelope; keep Kitty adaptation</td>
 <td>Stored/forwarded unknown media without bespoke transport</td>
 </tr>
-<tr class="even">
+<tr>
 <td>3. Capability interfaces</td>
 <td>Discover and invoke safe operations</td>
 <td>One native and one Wasm component expose equivalent read-only contracts</td>
 <td>Type/version errors handled; access control enforced</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>4. Durable workflows</td>
 <td>Resume queued agent work after worker failure</td>
 <td>DBOS-backed task records test results and waits for approval</td>
 <td>Recovery reuses completed checkpoints; duplicate-effect test passes</td>
 </tr>
-<tr class="even">
+<tr>
 <td>5. Resource-aware placement</td>
 <td>Work runs on suitable hosts</td>
 <td>Label hosts by OS, workspace, RAM, GPU and trust; queue jobs accordingly</td>
 <td>Ineligible workers never execute; safe handling of partitions</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>6. Performance and isolation</td>
 <td>Preserve native speed and control security boundaries</td>
 <td>Compare native FFI, Wasm, local IPC, and remote calls</td>
@@ -266,7 +266,7 @@ authority:
 </section>
 </section>
 
-      <nav class="page-nav" aria-label="Continue reading"><a href="./execution-runtimes.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Execution</span></a><a class="next" href="./research-notes.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Research notes</span></a></nav>
+      <nav class="page-nav" aria-label="Continue reading"><a href="./execution-runtimes.html"><span class="page-nav-dir">Previous</span><span class="page-nav-title">Execution</span></a><a class="next" href="./agent-sandboxes.html"><span class="page-nav-dir">Next</span><span class="page-nav-title">Sandboxes</span></a></nav>
       <footer><span>Rex Distributed Computing · Research synthesis</span><a href="https://github.com/deepwatrcreatur/rex-distributed-computing">Source repository</a><a href="#top">Back to top</a></footer>
     </article>
   </main>

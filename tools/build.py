@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'rex-semantic-distributed-computing.md'
 REPO = 'https://github.com/deepwatrcreatur/rex-distributed-computing'
 BASE = 'https://deepwatrcreatur.github.io/rex-distributed-computing/'
-DATE = '30 December 2026'
+DATE = '30–31 December 2026'
 SOURCE_NAME = SOURCE.name
 COLLECTIONS = [
     ('Workspace-Native Forge','https://deepwatrcreatur.github.io/next-gen-code-forge/'),
@@ -23,6 +23,7 @@ PAGES = [
     ('semantic-interoperability.html','Semantics'),
     ('execution-runtimes.html','Execution'),
     ('durable-computation.html','Durability'),
+    ('agent-sandboxes.html','Sandboxes'),
     ('research-notes.html','Research notes'),
     ('report.html','Full report'),
 ]
@@ -37,7 +38,12 @@ def links(items):
     return ''.join(f'<li><a href="{escape(url,quote=True)}">{escape(label)}</a></li>' for label,url in items)
 
 def toc_for(body):
-    return [(re.sub(r'<[^>]+>','',name), '#'+id) for id,name in re.findall(r'<section id="([^"]+)"[^>]*>\s*<h2>(.*?)</h2>',body,re.S)]
+    h2s = [(re.sub(r'<[^>]+>','',name), '#'+id) for id,name in re.findall(r'<section id="([^"]+)"[^>]*>\s*<h2>(.*?)</h2>',body,re.S)]
+    if len(h2s) == 1:
+        h3s = [(re.sub(r'<[^>]+>','',name), '#'+id) for id,name in re.findall(r'<section id="([^"]+)"[^>]*>\s*<h3>(.*?)</h3>',body,re.S)]
+        if h3s:
+            return h2s + h3s
+    return h2s
 
 def page(filename,title,subtitle,body, *, overview=False, full=False, minutes=None):
     i = [p[0] for p in PAGES].index(filename)
@@ -95,7 +101,7 @@ def main():
     preamble = text[:first_heading]
     parts = re.split(r'(?m)^## (.+)\n',text[first_heading+1:])
     sections = {parts[i]: '## '+parts[i]+'\n'+parts[i+1] for i in range(1,len(parts),2)}
-    assert len(sections)==17, f'Unexpected section count: {len(sections)}'
+    assert len(sections)==18, f'Unexpected section count: {len(sections)}'
     def bynum(*nums):
         return '\n'.join(next(v for name,v in sections.items() if name.startswith(str(n)+'. ')) for n in nums)
     def byname(*names):
@@ -135,11 +141,16 @@ def main():
 <p>Rex can restore sessions and relaunch supported programs. A durable workflow is a stronger and different guarantee: after a worker crash, completed steps can be reused and unfinished work can resume, subject to application cooperation and careful management of side effects.</p>
 <p>Consider a coding agent waiting overnight for a human decision. In a durable computation model, the approval request and workflow progress persist even if the worker releases resources. The user could approve from a phone; a suitable worker would resume the activity. This calls for workflow scheduling as well as host placement and ordinary machine scheduling.</p>
 <a class="deep-dive-link" href="./durable-computation.html"><span><strong>Read the durability deep dive</strong> — DBOS, recovery, scheduling and the proposed architecture</span><span>Read →</span></a></section>
+<section id="sandboxes"><h2>Linux microVMs are the walls; Rex blocks are the work units</h2>
+<p>Modern agent sandboxes converge on isolated Linux microVMs paired with credential brokers and egress proxies. That solves containment while preserving the Linux ecosystem—avoiding the clean-slate migration trap illustrated by TUNES—but leaves agent execution trapped inside raw byte-stream shells.</p>
+<p>Keeping Linux (Ubuntu or declarative NixOS microVMs) as the isolation substrate while dispatching <strong>typed Work Units</strong> to Rex blocks separates deterministic builds, checks and lifecycle transitions from probabilistic LLM reasoning. The hypothesis is sharper operational reliability and lower token overhead—alongside real open obstacles in legacy tool parsing, capability attenuation and protocol fragmentation.</p>
+<a class="deep-dive-link" href="./agent-sandboxes.html"><span><strong>Read the sandboxes deep dive</strong> — TUNES, microVMs, typed work units and why this is hard today</span><span>Read →</span></a></section>
 <section id="reading"><h2>Choose your depth</h2>
 <div class="chapter-guide">
 <a class="roadmap-card" href="./semantic-interoperability.html"><span class="roadmap-card-title">From streams to semantics</span><span class="roadmap-card-desc">Adoption economics, historical object systems, program status and typed exchange.</span></a>
 <a class="roadmap-card" href="./execution-runtimes.html"><span class="roadmap-card-title">Execution and runtime design</span><span class="roadmap-card-desc">Portable components, native performance, BEAM and safe reuse.</span></a>
 <a class="roadmap-card" href="./durable-computation.html"><span class="roadmap-card-title">Durability, scheduling and architecture</span><span class="roadmap-card-desc">DBOS, recovery semantics, placement and a staged experimental plan.</span></a>
+<a class="roadmap-card" href="./agent-sandboxes.html"><span class="roadmap-card-title">Agent sandboxes &amp; typed work units</span><span class="roadmap-card-desc">TUNES migration lessons, Linux/NixOS microVMs, structured receipts and today's bottlenecks.</span></a>
 <a class="roadmap-card" href="./research-notes.html"><span class="roadmap-card-title">Research notes and sources</span><span class="roadmap-card-desc">The X exchanges, companion collections, falsification criteria and future work.</span></a>
 </div>
 <p>The <a href="./report.html">full research report</a> preserves the complete synthesis in one reading view. The <a href="./rex-semantic-distributed-computing.md" download>canonical Markdown</a> is the source for future agents to extend.</p></section>
@@ -154,12 +165,14 @@ def main():
     page('execution-runtimes.html','Portable Computation Without a Microservices Tax','WebAssembly, BEAM, native code and the economics of language-independent component reuse.',runtime,minutes=6)
     dur=render(bynum(7,8,9))
     page('durable-computation.html','Durable Computation, Scheduling and Placement','DBOS and Rex: the distinction between session persistence, durable workflow execution and scheduling in a distributed system.',dur,minutes=12)
+    sandboxes=render(bynum(12))
+    page('agent-sandboxes.html','Agent Sandboxes, Linux MicroVMs and Typed Work Units','Why modern agent sandboxes stop at microVMs plus credential brokers, how Rex blocks layer above Linux without a TUNES migration wall, and why typed work units remain hard today.',sandboxes,minutes=8)
     notes=render(byname('Evidence and origin of the conversation')+'\n'+bynum(10,11)+'\n'+byname('Conclusion','Selected primary sources and further reading','Handoff for future research agents'))
     page('research-notes.html','Research Notes, Sources and Open Questions','Historical anchors, companion volumes, questions for Superlogical and DBOS, and criteria for challenging the proposal.',notes,minutes=9)
     # Preserve the canonical report except for its header, which is rendered by page().
     status_start = preamble.index('**Status:**')
     full_body = render(preamble[status_start:]+'\n'+text[first_heading:])
-    page('report.html','From Multiplexer to Distributed Operating Environment','Rex, evolving semantics, portable computation and database-backed execution.',full_body,full=True,minutes=38)
+    page('report.html','From Multiplexer to Distributed Operating Environment','Rex, evolving semantics, portable computation and database-backed execution.',full_body,full=True,minutes=45)
 
 if __name__=='__main__':
     main()

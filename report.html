@@ -13,15 +13,15 @@
   <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
   <nav class="topbar" aria-label="Primary"><div class="topbar-inner">
     <a class="brand" href="./index.html"><span class="brand-dot" aria-hidden="true"></span>Rex Distributed Computing</a>
-    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link current" href="./report.html" aria-current="page">Full report</a></div>
+    <div class="nav-links"><a class="topbar-link" href="./index.html">Overview</a><a class="topbar-link" href="./semantic-interoperability.html">Semantics</a><a class="topbar-link" href="./execution-runtimes.html">Execution</a><a class="topbar-link" href="./durable-computation.html">Durability</a><a class="topbar-link" href="./agent-sandboxes.html">Sandboxes</a><a class="topbar-link" href="./research-notes.html">Research notes</a><a class="topbar-link current" href="./report.html" aria-current="page">Full report</a></div>
     <div class="topbar-actions"><a class="topbar-link repo-link" href="https://github.com/deepwatrcreatur/rex-distributed-computing">GitHub</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button></div>
   </div></nav>
-  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./research-notes.html">Research notes</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
+  <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./agent-sandboxes.html">Sandboxes</a></li><li><a href="./research-notes.html">Research notes</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
     <article id="content">
       <header><p class="kicker">Canonical research synthesis</p><h1>From Multiplexer to Distributed Operating Environment</h1>
-      <p class="subtitle">Rex, evolving semantics, portable computation and database-backed execution.</p><div class="meta">30 December 2026 · 38 min read</div>
+      <p class="subtitle">Rex, evolving semantics, portable computation and database-backed execution.</p><div class="meta">30–31 December 2026 · 45 min read</div>
       <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
-      <details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol></details><p><strong>Status:</strong> Exploratory research, not a Superlogical roadmap, implementation specification or benchmark report. This document consolidates a sustained conversation about Nushell, Rex, OSC 7501, historical distributed object systems, the web, WebAssembly, Erlang/OTP and DBOS. Its central purpose is to preserve the reasoning in a form that a human or another research agent can revisit, challenge and extend.</p>
+      <details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol></details><p><strong>Status:</strong> Exploratory research, not a Superlogical roadmap, implementation specification or benchmark report. This document consolidates a sustained conversation about Nushell, Rex, OSC 7501, historical distributed object systems (including TUNES), the web, WebAssembly, Erlang/OTP, DBOS, and Linux microVM agent sandboxes. Its central purpose is to preserve the reasoning in a form that a human or another research agent can revisit, challenge and extend.</p>
 <section id="executive-summary" class="level2">
 <h2>Executive summary</h2>
 <p>The central question is not whether Unix should be replaced by an objectively better abstraction. It is how an ecosystem can move toward semantically composable, durable and distributed computation without requiring all its participants to change at once.</p>
@@ -45,6 +45,7 @@
 <li><a href="#9-an-incremental-research-and-implementation-plan">An incremental research and implementation plan</a></li>
 <li><a href="#10-connections-to-the-existing-research-collection">Connections to the existing research collection</a></li>
 <li><a href="#11-outstanding-questions-and-falsification-criteria">Outstanding questions and falsification criteria</a></li>
+<li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">Agent sandboxes, Linux microVMs and typed work units</a></li>
 </ol>
 </section>
 <section id="evidence-and-origin-of-the-conversation" class="level2">
@@ -52,42 +53,47 @@
 <p>The following public conversations are useful historical anchors.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Date</th>
 <th>Source</th>
 <th>Relevance and evidence quality</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>29 July 2026</td>
 <td><a href="https://x.com/qianl_cs/status/2082517373626855626">Qian Li's reply to Hashimoto on X</a></td>
 <td>In the supplied screenshot, Li congratulates Hashimoto and asks whether durable workflows could serve Superlogical's session layer. Anwer Khan replies in support, connecting the idea to Stonebraker's argument for placing state in databases. The direct X page was not retrievable; the screenshot is the evidence for the exchange.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>6 October 2026</td>
 <td><a href="https://mitchellh.com/writing/program-status-osc7501">Hashimoto: A Terminal Protocol for Program Status</a></td>
 <td>Primary technical rationale for a generic semantic status signal using the existing PTY channel.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>December 2026</td>
 <td><a href="https://www.superlogical.com/updates/rex-available-to-everyone">Superlogical: Rex is now available to everyone</a></td>
 <td>Public release and scripting/agent interaction capabilities.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>21 December 2026</td>
 <td><a href="https://x.com/mitchellh/status/2135139540893577598">Hashimoto's demonstration of non-terminal blocks</a> (<a href="https://teapawt.org/mitchellh/status/2135139540893577598">indexed mirror</a>)</td>
 <td>Filesystem and data-viewer blocks implemented through the Block SDK; structured calls, cross-host drag-and-drop and optional UI paradigms. Replies also indicate ambitions beyond tmux, with Plan 9 and NeWS as suggestive comparisons. Treat public statements as ambition, not completed implementation.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>December 2026</td>
 <td><a href="https://x.com/deepwatrcreatur/status/2137914892631802058">Anwer Khan's X discussion</a></td>
 <td>Prompted discussion of HSVSphere's critique of existing computing abstractions and Hashimoto's pragmatic engineering philosophy. The supplied screenshot and conversation, not a complete retrieved thread, underpin the interpretation here.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>December 2026</td>
 <td><a href="https://herdr.dev/core/">herdr-core documentation</a> and <a href="https://github.com/herdrdev/herdr-core">source repository</a></td>
 <td>Independent, documented consumption of OSC 7501 and exposure of semantic status through an API.</td>
+</tr>
+<tr>
+<td>1995–2003 (revisited 31 Dec 2026)</td>
+<td><a href="https://tunes.org/papers/WhyNewOS/WhyNewOS.html">François-René Rideau, <em>Why a New OS?</em> (TUNES)</a></td>
+<td>Historical critique of file/process/application silos and manual persistence/distribution; informs Section 12's analysis of why modern agent sandboxes default to Linux microVMs with credential brokers instead of clean-slate reflective runtimes.</td>
 </tr>
 </tbody>
 </table></div>
@@ -111,7 +117,7 @@
 <p>The strongest architectural critique is that <strong>network transparency does not imply semantic transparency</strong>. Making a program usable remotely does not necessarily make its outputs addressable, machine-understandable or composable with other programs. A collection of superb remote applications could still consist of semantic silos.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Dimension</th>
 <th>Traditional Unix</th>
 <th>Nushell</th>
@@ -119,31 +125,31 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Primary contribution</td>
 <td>Composable byte streams and processes</td>
 <td>Structured values and transformations</td>
 <td>Persistent distributed application interaction</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Installed-base compatibility</td>
 <td>Foundational</td>
 <td>Mixed at boundaries</td>
 <td>Strong for terminal applications</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Location transparency</td>
 <td>Not inherent</td>
 <td>Not its central purpose</td>
 <td>Central product goal</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Typed data exchange</td>
 <td>Conventions layered above pipes</td>
 <td>Core within Nu</td>
 <td>Structured APIs emerging; general contract still to be established</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable computation</td>
 <td>Application-specific</td>
 <td>Application-specific</td>
@@ -177,34 +183,34 @@
 <p>The counterfactual is especially useful:</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th></th>
 <th>OSC 7501</th>
 <th>Generalized semantic event channel</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Initial integration</td>
 <td>Emit and consume a small protocol</td>
 <td>Adopt common transport and event contracts</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Existing terminal ecosystem</td>
 <td>Immediately relevant</td>
 <td>Adapters or native integration needed</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Semantic scope</td>
 <td>Program status</td>
 <td>Arbitrary typed events</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Adoption requirement</td>
 <td>A producer and a consumer</td>
 <td>More infrastructure and coordination</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Long-run architectural ceiling</td>
 <td>Specialized</td>
 <td>Higher, if shared conventions emerge</td>
@@ -267,37 +273,37 @@ Computation-first:  block identity + computation + state + interfaces
 <p>A block is potentially a computational entity that can be observed and interacted with through several presentations, rather than a presentation container to which computation is attached.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Historical abstraction</th>
 <th>What it contributes to the block idea</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Browser tab</td>
 <td>An interchangeable human-facing interaction surface</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Process</td>
 <td>Executing program, with resources and isolation</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Actor / OTP process</td>
 <td>Identity, messages, state and supervision</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Live object</td>
 <td>State, behaviour and methods</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Wasm component</td>
 <td>Portable implementation and typed interface</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Plan 9 resource</td>
 <td>Location-independent naming and access</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable workflow</td>
 <td>Stable logical identity spanning worker failures</td>
 </tr>
@@ -331,34 +337,34 @@ Computation-first:  block identity + computation + state + interfaces
 <h3>Five separate contracts</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Contract</th>
 <th>Example</th>
 <th>Mechanism</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Generic exchange</td>
 <td>Route, retrieve, store, stream</td>
 <td>Message envelope and transport</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Representation</td>
 <td>PNG, JSON, Arrow record batch</td>
 <td>Media type and encoding</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Semantic structure</td>
 <td>Program status v1, build result v2</td>
 <td>Versioned schema or typed interface</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Behaviour</td>
 <td>Approve, cancel, resize, query</td>
 <td>Explicit, discoverable capability</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Authority</td>
 <td>Who may read or invoke it?</td>
 <td>Authentication, scoped authorization and audit</td>
@@ -372,33 +378,33 @@ Computation-first:  block identity + computation + state + interfaces
 <h3>Preserve adapters, not artificial boundaries</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Existing mechanism</th>
 <th>Generalized counterpart</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>OSC 7501</td>
 <td>Program-status event and state snapshot</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Kitty graphics</td>
 <td>Image artifact + optional terminal renderer</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Clipboard conventions</td>
 <td>Typed transferable value with access policy</td>
 </tr>
-<tr class="even">
+<tr>
 <td>File transfer</td>
 <td>Blob or file reference with explicit lifetime</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>App-specific JSON RPC</td>
 <td>Discoverable, versioned operations</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Terminal resume command</td>
 <td>Resume descriptor or durable execution ID</td>
 </tr>
@@ -436,44 +442,44 @@ Computation-first:  block identity + computation + state + interfaces
 <p>Erlang/OTP offers a much more opinionated engineering model for concurrent, fault-tolerant distributed computation. The BEAM runtime schedules lightweight processes; OTP provides established patterns for supervision, messaging, lifecycle and failure recovery. See <a href="https://www.erlang.org/docs/25/man/supervisor.html">Erlang's supervisor documentation</a>.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Property</th>
 <th>Wasm / Component Model</th>
 <th>BEAM / OTP</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Central abstraction</td>
 <td>Portable executable module or typed component</td>
 <td>Lightweight communicating process</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Concurrency and scheduling</td>
 <td>Runtime/host-dependent infrastructure</td>
 <td>Fundamental process model</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Distributed messaging</td>
 <td>Implementation or framework responsibility</td>
 <td>Built-in distributed Erlang facilities</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Recovery</td>
 <td>Host, application or workflow system</td>
 <td>Supervised process restart</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Security</td>
 <td>Sandbox and host capabilities</td>
 <td>Fault isolation, not a hostile-code sandbox by default</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Native/hardware-intensive work</td>
 <td>Possible; ISA and host boundaries matter</td>
 <td>NIFs, ports or external services often used</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable logical state</td>
 <td>Not inherent</td>
 <td>Not inherent; must be persisted separately</td>
@@ -488,34 +494,34 @@ Computation-first:  block identity + computation + state + interfaces
 <p>Semantic composition is a logical design choice. Network distribution is a physical deployment choice. They should not be conflated.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Boundary</th>
 <th>Typical relative overhead</th>
 <th>Appropriate use</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Native static linking</td>
 <td>Lowest; optimization may inline calls</td>
 <td>Tight loops, cryptographic primitives</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Native FFI/dynamic linking</td>
 <td>Low</td>
 <td>Reuse mature libraries under compatible ABI</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>In-process Wasm component</td>
 <td>Variable; validation, ABI conversion, memory isolation</td>
 <td>Portable modules and sandboxed plugins</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Local IPC or shared memory</td>
 <td>Variable; synchronization and isolation</td>
 <td>Independent failure/security domains</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Remote RPC</td>
 <td>Network, serialization, retries and tail latency</td>
 <td>Coarse operations with a concrete distribution benefit</td>
@@ -546,24 +552,24 @@ Computation-first:  block identity + computation + state + interfaces
 <h3>Three different meanings of scheduling</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Layer</th>
 <th>Decision</th>
 <th>Natural implementation</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>CPU/runtime</td>
 <td>Which runnable computation gets CPU time?</td>
 <td>Linux/macOS scheduler; BEAM schedulers</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cluster placement</td>
 <td>Which eligible machine should host work?</td>
 <td>Resource-aware placement and admission controller</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Durable workflow</td>
 <td>Which operation is ready; when should it retry or resume?</td>
 <td>DBOS-style queue, workflow and checkpoint state</td>
@@ -577,34 +583,34 @@ Computation-first:  block identity + computation + state + interfaces
 <h3>Five meanings of persistence</h3>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Guarantee</th>
 <th>Failure survived</th>
 <th>What it does not guarantee</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Client reconnection</td>
 <td>Mobile app closes, device roams</td>
 <td>Server survives</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Persistent live process</td>
 <td>Human disconnects</td>
 <td>Host crash preserves process memory</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Session restoration</td>
 <td>Multiplexer server restarts</td>
 <td>Every app operation resumes exactly</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Durable workflow</td>
 <td>Worker fails between steps</td>
 <td>Arbitrary memory or external effects restored</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Process/VM checkpoint</td>
 <td>Compatible runtime or VM restored from snapshot</td>
 <td>Portable migration and universal side-effect consistency</td>
@@ -703,7 +709,7 @@ authority:
 <p>The following is a progression of experiments, not a forecast of Superlogical's roadmap.</p>
 <div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Stage</th>
 <th>Independent benefit</th>
 <th>Minimal experiment</th>
@@ -711,43 +717,43 @@ authority:
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>0. Persistent remote sessions</td>
 <td>Mobile and multi-host agent supervision</td>
 <td>Disconnect/reconnect to a normal process; compare Rex and Herdr-core</td>
 <td>No loss of reachable live state</td>
 </tr>
-<tr class="even">
+<tr>
 <td>1. Semantic status</td>
 <td>Remove fragile screen scraping</td>
 <td>Observe OSC 7501 in Rex and herdr-core from the same test producer</td>
 <td>Consistent working/blocked/done transitions; known fallback</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>2. Typed artifacts</td>
 <td>Share screenshots and build results without terminal encoding</td>
 <td>Two blocks exchange PNG + JSON using one typed envelope; keep Kitty adaptation</td>
 <td>Stored/forwarded unknown media without bespoke transport</td>
 </tr>
-<tr class="even">
+<tr>
 <td>3. Capability interfaces</td>
 <td>Discover and invoke safe operations</td>
 <td>One native and one Wasm component expose equivalent read-only contracts</td>
 <td>Type/version errors handled; access control enforced</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>4. Durable workflows</td>
 <td>Resume queued agent work after worker failure</td>
 <td>DBOS-backed task records test results and waits for approval</td>
 <td>Recovery reuses completed checkpoints; duplicate-effect test passes</td>
 </tr>
-<tr class="even">
+<tr>
 <td>5. Resource-aware placement</td>
 <td>Work runs on suitable hosts</td>
 <td>Label hosts by OS, workspace, RAM, GPU and trust; queue jobs accordingly</td>
 <td>Ineligible workers never execute; safe handling of partitions</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>6. Performance and isolation</td>
 <td>Preserve native speed and control security boundaries</td>
 <td>Compare native FFI, Wasm, local IPC, and remote calls</td>
@@ -821,6 +827,167 @@ authority:
 <p>The proposal should be evaluated against these possibilities, not accepted solely because it is architecturally elegant.</p>
 </section>
 </section>
+<section id="12-agent-sandboxes-linux-microvms-and-typed-work-units" class="level2">
+<h2>12. Agent sandboxes, Linux microVMs and typed work units</h2>
+<p><em>Added 31 December 2026.</em> The preceding sections examine how Rex blocks, semantic protocols and durable workflows could evolve a terminal multiplexer into a distributed operating environment. A concrete test case for these ideas is already unfolding in industry: <strong>how coding agents are sandboxed and orchestrated today</strong>.</p>
+<section id="the-tunes-lesson-applied-to-agent-sandboxes" class="level3">
+<h3>The TUNES lesson applied to agent sandboxes</h3>
+<p>In <a href="https://tunes.org/papers/WhyNewOS/WhyNewOS.html"><em>Why a New OS?</em></a>, François-René "Faré" Rideau argued that conventional operating systems force programmers into brittle silos—separating languages from the OS, flattening structured objects into byte streams, and pushing persistence, security and distribution onto every individual application. The diagnosis remains strikingly relevant to multi-agent systems.</p>
+<p>Yet TUNES also illustrates the decisive constraint of <strong>migration economics</strong>: a clean-slate operating system that discards Unix forfeits decades of compilers, debuggers, kernels, drivers and package repositories. Nobody can migrate a real engineering workflow onto it in one leap.</p>
+<p>Agent sandbox startups face the exact same trap today. Even when a team recognizes that raw shells inside disposable virtual machines are an awkward abstraction for autonomous agents, any vendor proposing a wholly new runtime without an incremental migration path struggles to capture real developer workloads.</p>
+</section>
+<section id="what-practitioners-actually-do-today" class="level3">
+<h3>What practitioners actually do today</h3>
+<p>Rather than replacing Linux, the prevailing 2025–2026 agent sandbox architecture combines three established pieces:</p>
+<ol type="1">
+<li><strong>Isolated Linux execution substrates.</strong> Platforms provision lightweight virtual machines or hardened containers so untrusted agent commands cannot compromise the host:
+<ul>
+<li><a href="https://firecracker-microvm.github.io/">AWS Firecracker</a> microVMs with dedicated Linux kernels (used by <a href="https://e2b.dev/docs">E2B</a> and <a href="https://sprites.dev/">Fly.io Sprites</a>, including snapshot/pause lifecycles).</li>
+<li>User-space kernels such as gVisor or container sandboxes (e.g., <a href="https://modal.com/docs/guide/sandbox">Modal Sandboxes</a>, especially for GPU workloads).</li>
+<li>Host OS sandboxing (such as <a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic's Claude Code sandboxing</a> combining filesystem/process isolation with a controlled network proxy).</li>
+</ul></li>
+<li><strong>Credential brokers and deny-by-default egress proxies.</strong> To defend against indirect prompt injection and secret exfiltration, raw API keys and tokens are kept outside the guest VM. Outbound HTTP/TLS requests pass through a host-side proxy that enforces domain allowlists and injects scoped credentials on the fly.</li>
+<li><strong>A raw byte-stream execution interface.</strong> Above those isolation walls, however, the interface exposed to the agent is still overwhelmingly a traditional POSIX shell (<code>ssh</code>, container <code>exec</code>, or an HTTP <code>/exec</code> endpoint returning <code>{stdout, stderr, exit_code}</code>), supplemented by ad-hoc MCP tool servers, git branches or chat wrappers.</li>
+</ol>
+<p>In short, the industry has largely solved <strong>containment</strong> (microVMs + egress proxies) while leaving <strong>execution semantics and multi-worker coordination</strong> trapped at the raw byte-stream layer.</p>
+</section>
+<section id="why-linux-microvms-remain-layer-1and-where-rex-blocks-fit" class="level3">
+<h3>Why Linux microVMs remain Layer 1—and where Rex blocks fit</h3>
+<p>Re-architecting agent workflows around Rex blocks does <strong>not</strong> mean discarding Linux. Linux and KVM remain the right substrate for hardware isolation, filesystems, namespaces and running unmodified toolchains (<code>git</code>, <code>cargo</code>, <code>clang</code>, <code>pytest</code>, <code>nix</code>). The architectural separation is three-layered:</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Responsibility</th>
+<th>Concrete substrate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Isolation &amp; unmodified binaries</strong></td>
+<td>Hardware virtualization, filesystem isolation, cgroups, unmodified compilers and tools</td>
+<td>Linux microVM (<strong>NixOS</strong> <a href="https://github.com/microvm-nix/microvm.nix"><code>microvm.nix</code></a> or <strong>Ubuntu</strong> Firecracker/QEMU)</td>
+</tr>
+<tr>
+<td><strong>2. Addressable work &amp; semantics</strong></td>
+<td>Typed work units, durable resumable sessions, structured status/receipts (<code>OSC 7501</code>/<code>7577</code> adapters + RPC), scoped capabilities, NAT-resilient transport</td>
+<td><strong>Rex blocks</strong> + identity-addressed transport (e.g., <code>iroh</code>) + lightweight non-LLM block runner</td>
+</tr>
+<tr>
+<td><strong>3. Coordination &amp; human oversight</strong></td>
+<td>Task DAG, lease ownership, review/approval gates, terminal/mobile/chat views</td>
+<td>Durable queue (e.g., <code>beads-q</code> / DBOS), fleet board, mobile Rex or chat UI</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notice that Layer 2 is <strong>substrate-agnostic</strong>: the same block runner can execute inside an Ubuntu microVM, a NixOS microVM, a bare Linux workstation or a remote macOS host. That preserves the TUNES migration path without forfeiting the Linux ecosystem.</p>
+<p>Between Ubuntu and NixOS at Layer 1, the trade-off is pragmatic:</p>
+<ul>
+<li><strong>Ubuntu microVMs</strong> minimize friction for general cloud images and existing developer habits, but mutable root filesystems drift over time and duplicate dependencies across parallel workers.</li>
+<li><strong>NixOS microVMs</strong> (via <a href="https://github.com/microvm-nix/microvm.nix"><code>microvm.nix</code></a>) are particularly well suited to agent fleets: many microVMs can share a single read-only <code>/nix/store</code> over <code>virtiofs</code>, attach tiny ephemeral git-worktree overlays, pin exact per-task toolchains via <code>flake.lock</code>, and tear down cleanly without image-rebuild lag.</li>
+</ul>
+</section>
+<section id="moving-the-agent-out-of-the-shell-typed-work-units" class="level3">
+<h3>Moving the agent out of the shell: typed Work Units</h3>
+<p>In today's common pattern, an agent harness runs <em>inside</em> the sandbox acting as a human stand-in typing into a PTY: it reads prose instructions, translates them into shell commands, ingests thousands of lines of compiler/test scrollback into its context window, and summarizes the outcome back into prose for a human or coordinator.</p>
+<p>With typed <strong>Work Units</strong> dispatched to Rex blocks inside a microVM, deterministic work separates from probabilistic reasoning:</p>
+<ul>
+<li><strong>The LLM need not live inside the microVM.</strong> The microVM runs a small, deterministic block runner (zero LLM tokens) that provisions the worktree and toolchain, runs bounded commands, enforces output policies and emits structured receipts.</li>
+<li><strong>The LLM is invoked only where judgment or code generation is required</strong>, receiving a compact typed receipt and fetching raw log slices by block reference only on demand.</li>
+</ul>
+<p>Consider an illustrative Work Unit specification and receipt (<strong>hypothetical interface</strong>, not a shipped Rex API):</p>
+<pre class="json"><code>{
+  &quot;work_unit_id&quot;: &quot;wu-2026-12-31-bench-smoke&quot;,
+  &quot;task_ref&quot;: &quot;dbox-xqb&quot;,
+  &quot;substrate&quot;: {
+    &quot;type&quot;: &quot;nixos-microvm&quot;,
+    &quot;flake&quot;: &quot;github:example/repo#&lt;rev&gt;#default&quot;,
+    &quot;repo_mount&quot;: { &quot;branch&quot;: &quot;research/08-benchmarks&quot;, &quot;mode&quot;: &quot;worktree&quot; },
+    &quot;capabilities&quot;: { &quot;network&quot;: &quot;none&quot;, &quot;gpu&quot;: &quot;render-node-0&quot;, &quot;secrets&quot;: [] }
+  },
+  &quot;steps&quot;: [
+    { &quot;id&quot;: &quot;smoke&quot;,  &quot;kind&quot;: &quot;exec&quot;,   &quot;cmd&quot;: [&quot;bash&quot;, &quot;experiments/08-benchmarks/run.sh&quot;, &quot;smoke&quot;] },
+    { &quot;id&quot;: &quot;docs&quot;,   &quot;kind&quot;: &quot;exec&quot;,   &quot;cmd&quot;: [&quot;python3&quot;, &quot;scripts/check_docs.py&quot;] },
+    { &quot;id&quot;: &quot;policy&quot;, &quot;kind&quot;: &quot;policy&quot;, &quot;deny_regex&quot;: &quot;/home/|/Users/&quot; }
+  ],
+  &quot;on_failure&quot;: { &quot;escalate_to&quot;: &quot;coder-agent&quot;, &quot;context_budget_tokens&quot;: 2000 }
+}</code></pre>
+<pre class="json"><code>{
+  &quot;work_unit_id&quot;: &quot;wu-2026-12-31-bench-smoke&quot;,
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;duration_ms&quot;: 14200,
+  &quot;steps&quot;: [
+    {
+      &quot;id&quot;: &quot;smoke&quot;,
+      &quot;exit_code&quot;: 1,
+      &quot;summary&quot;: &quot;4k-175-scroll failed height check: expected 2160, got 2159&quot;,
+      &quot;log_ref&quot;: &quot;block:example-run#L412-L445&quot;
+    }
+  ],
+  &quot;diff_stat&quot;: { &quot;files&quot;: 2, &quot;insertions&quot;: 14, &quot;deletions&quot;: 3 },
+  &quot;artifacts&quot;: [{ &quot;path&quot;: &quot;results/smoke.csv&quot;, &quot;sha256&quot;: &quot;02259f55...&quot; }]
+}</code></pre>
+<p>If every predicate passes, zero LLM tokens are spent on setup, verification, policy checks, queue updates or teardown. If a step fails, the coding agent receives a few dozen tokens of structured diagnostic plus an addressable <code>block:</code> reference to inspect deeper lines—while a human can still attach interactively to the exact live block if debugging requires a terminal.</p>
+</section>
+<section id="why-this-is-hard-today" class="level3">
+<h3>Why this is hard today</h3>
+<p>If typed Work Units over Linux microVMs are cleaner than raw shells, why do most teams still deploy shell-in-a-VM setups? Five structural obstacles explain the gap:</p>
+<ol type="1">
+<li><strong>The existing toolchain speaks unstructured text.</strong> Compilers, test runners, build systems and package managers (<code>gcc</code>, <code>cargo</code>, <code>nix</code>, <code>pytest</code>, <code>git</code>, <code>xcodebuild</code>) overwhelmingly emit human-oriented ANSI streams with inconsistent conventions. Producing reliable typed receipts requires per-tool adapters or upstream structured formats (JSON, SARIF, JUnit XML, OSC 7501).</li>
+<li><strong>Interactive workflows resist pure request/response RPC.</strong> Debuggers, REPLs, permission prompts, long-running dev servers and GUI/Wayland bridges do not fit neatly into stateless <code>/exec</code> calls. A useful primitive must behave simultaneously as a <strong>typed RPC endpoint</strong> and a <strong>live attachable session</strong>—a combination few runtimes provide cleanly.</li>
+<li><strong>Capability attenuation beyond HTTP is still immature.</strong> Credential brokers work well for outbound HTTPS API keys, because HTTP headers are easy to intercept and rewrite. Real engineering tasks also require scoped git pushes, SSH/signing keys, hardware device nodes (specific GPUs) or OS permissions (e.g., macOS Screen Recording/Accessibility) that cannot be brokered with a simple HTTP header swap.</li>
+<li><strong>Protocol and SDK fragmentation.</strong> Each sandbox provider ships a bespoke control API and snapshot model. Without a shared open contract for Work Units, artifact digests and block references across local workstations, cloud microVMs and remote hosts, orchestrators fall back to the lowest common denominator: POSIX shell over SSH or REST <code>/exec</code>.</li>
+<li><strong>Commercial adoption incentives favor "time to first shell."</strong> A startup selling <em>"Ubuntu microVM in 150 ms with an egress credential proxy"</em> immediately satisfies enterprise security checklists and runs every existing CLI agent unmodified. Refactoring harnesses, tools and build pipelines around typed Work Units requires coordinated changes across layers that no single vendor owns.</li>
+</ol>
+</section>
+<section id="expected-impact-on-token-efficiency-and-operational-entropy" class="level3">
+<h3>Expected impact on token efficiency and operational entropy</h3>
+<p>The following estimates are <strong>architectural hypotheses</strong>, not controlled benchmark results; measuring them requires the A/B protocol below.</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Current shell-in-VM pattern</th>
+<th>Typed Work Units + Rex blocks</th>
+<th>Hypothesized effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Orchestration &amp; setup chatter</strong></td>
+<td>Agent reads repo norms, manages worktrees, claims tasks, runs sanity checks via prose/bash</td>
+<td>Runner owns <code>lease → mount → run → verify → teardown → update</code> deterministically</td>
+<td><strong>~80–100% reduction</strong> on setup/teardown/verification turns (approaches 0 tokens when passing)</td>
+</tr>
+<tr>
+<td><strong>Build &amp; test log context</strong></td>
+<td>Raw stdout/stderr (often 2k–30k tokens) enters chat history and is re-sent on every subsequent turn</td>
+<td>Compact structured receipt (100–400 tokens) + on-demand <code>block_ref</code> slice</td>
+<td><strong>~5×–20× smaller tool output</strong>; roughly <strong>50–80% fewer total input tokens</strong> on build/test-heavy loops</td>
+</tr>
+<tr>
+<td><strong>Code reading &amp; diff authoring</strong></td>
+<td>LLM reads source files and synthesizes code changes</td>
+<td>Unchanged</td>
+<td><strong>~0% reduction</strong> (irreducible core reasoning work; modest <strong>~15–30%</strong> net savings on pure reading/writing tasks)</td>
+</tr>
+<tr>
+<td><strong>Workflow &amp; environment entropy</strong></td>
+<td>Probabilistic LLM executes rigid state transitions; ad-hoc toolchains, leaked temp dirs, stale queue states, accidental wrong GPU/compiler</td>
+<td>Declarative <code>flake.lock</code> + device allowlist + deterministic lifecycle state machine</td>
+<td><strong>Sharp drop in state drift</strong>; an LLM cannot forget to release a lease, commit forbidden files or select the wrong compiler/GPU</td>
+</tr>
+<tr>
+<td><strong>Context pollution</strong></td>
+<td>Long terminal scrollback degrades model attention over multi-turn runs</td>
+<td>Tight context focused on code diff + failing assertion</td>
+<td>Lower retry rate and less reasoning drift over long tasks</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How to test and falsify these hypotheses:</strong> Run controlled A/B trials on identical multi-step repository tasks (such as cross-compiling a module, running a benchmark matrix and passing documentation/sanitization checks) comparing (A) an unmodified CLI coding agent in a shell-only microVM against (B) the same model fed deterministic Work Unit receipts over Rex blocks. Record total input/output tokens, wall-clock duration, pass rate on first attempt, retry count and post-run workspace/queue hygiene violations. If receipt-generation adapter maintenance outweighs token and reliability gains on real repos, the typed Work Unit boundary should remain narrow (limited to high-volume build/test/CI loops) rather than universal.</p>
+</section>
+</section>
 <section id="conclusion" class="level2">
 <h2>Conclusion</h2>
 <p>The original disagreement between object-oriented computing and compatibility-oriented engineering is not resolved by declaring one approach superior.</p>
@@ -853,6 +1020,13 @@ authority:
 <li><a href="https://www.csail.mit.edu/research/dbos-database-oriented-operating-system">MIT CSAIL, DBOS research project</a>.</li>
 <li><a href="https://docs.dbos.dev/architecture">DBOS, Architecture</a> and <a href="https://www.dbos.dev/durable-execution">Durable Execution</a>.</li>
 <li><a href="https://vldb.org/cidrdb/papers/2026/p9-stonebraker.pdf">Stonebraker, Zhou, Kraft and Li, Consistency and Correctness in Data-Oriented Workflow Systems, CIDR 2026</a>.</li>
+<li><a href="https://tunes.org/papers/WhyNewOS/WhyNewOS.html">François-René Rideau, Why a New OS? (TUNES Project)</a>.</li>
+<li><a href="https://firecracker-microvm.github.io/">AWS Firecracker MicroVM</a>.</li>
+<li><a href="https://e2b.dev/docs">E2B Sandbox Documentation</a>.</li>
+<li><a href="https://modal.com/docs/guide/sandbox">Modal Sandboxes Guide</a>.</li>
+<li><a href="https://sprites.dev/">Fly.io Sprites</a>.</li>
+<li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic Engineering, Beyond Permission Prompts: Making Claude Code More Secure and Autonomous (Sandboxing)</a>.</li>
+<li><a href="https://github.com/microvm-nix/microvm.nix">microvm.nix — Declarative NixOS MicroVMs</a>.</li>
 </ul>
 </section>
 <section id="handoff-for-future-research-agents" class="level2">
