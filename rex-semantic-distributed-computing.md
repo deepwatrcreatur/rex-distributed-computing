@@ -818,6 +818,15 @@ Standing this architecture up for a concrete Workspace-Native Forge clarifies th
    - *Single-purpose runner or ingress appliances (Stage 3):* multipurpose workstations and servers stay on NixOS + `systemd`, while dedicated CI-only runner nodes can eventually use a minimal `rest_for_one` init to avoid flat-unit crash-loop cascades when an init dependency fails.
 3. **Rex blocks as pull-on-demand CI observation (contrasting with GitHub Actions scaling bottlenecks):** Traditional hosted CI systems (such as GitHub Actions) stream every byte of unstructured stdout from millions of runners into centralized log-ingestion pipelines and scrape magic stdout prefixes (`::group::`, `::error::`) for structure—creating central write amplification, lagging UI streams, and command-injection history (`::set-output::`). Separating **compact, signed `jsonb` Work Unit receipts** on `pgwire` (`O(KB)` per job) from **pull-on-demand Rex/`iroh` block streams** (OSC 7501/7577 step semantics + live attach only when a human, UI, or agent actually watches) keeps the control plane fast while giving CI runners first-class structured input/output semantics.
 
+#### Keeping the slices separate—and the one narrow seam worth tightening (aspirational, not a prerequisite)
+
+Rex blocks and Stonebraker/DBOS execution units sit roughly four layers apart (session persistence vs. transactional host-crash recovery, explicit host targeting vs. SQL cluster scheduling, ambient OS permissions vs. database-native audit/provenance, and no built-in sandbox vs. isolated multi-tenant execution, with Rex ahead on interactive PTY/mobile ergonomics). **They should stay cleanly separated rather than merging into a monolithic new OS:** keeping the `pgwire` control plane small and deterministic makes it straightforward to verify with deterministic simulation testing, preserves swappability on both sides (Rex, `herdr-core`, a web Forge UI, or headless CI above; PostgreSQL or a future Stonebraker-class `pgwire` engine below), and avoids the TUNES migration wall.
+
+That said, one small, optional shift on each side illustrates the payoff of integrated systems thinking without becoming a hard dependency for stitching them together today:
+
+- **From Rex toward DBOS (proposal):** Allow a block's logical identity (`block_ref`) and structured lifecycle events (started, step completed, waiting for human, failed over) to bind to an external durable store rather than living solely inside one `rex-server`'s RAM—so a desktop or mobile client pane can transparently follow a logical Work Unit even after a host crash fails it over from one node to another (`fencing_token` 1 → 2).
+- **From DBOS toward Rex (proposal):** Treat *paused waiting for human attention or approval* as a first-class durable workflow state carrying a standard live-attach handle, matching OSC 7501's `waiting` / attention semantics rather than leaving interactive inspection outside the workflow model.
+
 ## Conclusion
 
 The original disagreement between object-oriented computing and compatibility-oriented engineering is not resolved by declaring one approach superior.
