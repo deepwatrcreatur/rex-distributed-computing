@@ -1074,6 +1074,69 @@ authority:
 </table></div>
 <p>In this synthesis, Stonebraker's database-as-scheduler does not replace Linux on bare metal—it sits <strong>above</strong> Linux, Wasm and BEAM as the transactional ledger of capabilities, leases, capacity and durable workflow state. Local Erlang-style supervision keeps each node healthy; Rex blocks expose live, typed execution across all of them without SSH.</p>
 </section>
+<section id="control-plane-contract-postgresql-wire-protocol-and-jsonb-work-objects" class="level3">
+<h3>Control-plane contract: PostgreSQL wire protocol and <code>jsonb</code> Work Objects</h3>
+<p>Two practical choices make this database-backed control plane viable across heterogeneous runtimes without repeating the CORBA/TUNES adoption wall:</p>
+<ol type="1">
+<li><strong>Hybrid relational + <code>jsonb</code> storage.</strong> Keep scheduling invariants, capability filters and lease fencing in strict, indexed SQL columns, while storing extensible Work Unit specs, step manifests and compact typed receipts in PostgreSQL <code>jsonb</code> columns (GIN-indexed for audit and JSONPath queries). Large raw logs and build artifacts remain outside the database in blob storage or addressable Rex blocks, referenced only by content digest and <code>block_ref</code>.</li>
+<li><strong>PostgreSQL wire-protocol (<code>pgwire</code>) compatibility.</strong> Speaking <code>pgwire</code> as the control-plane contract means Rust, Python, Go, Elixir/BEAM, <code>psql</code>, DBOS SDKs and fleet dashboards work immediately with zero bespoke RPC client libraries—and lets operators start on ordinary PostgreSQL while retaining the freedom to swap in a specialized or distributed Stonebraker-style transactional engine underneath later.</li>
+</ol>
+<p>An illustrative control-plane schema and atomic placement query (<strong>hypothetical interface</strong>, not a shipped Rex or DBOS API):</p>
+<pre class="sql"><code>CREATE TABLE nodes (
+  node_id        TEXT PRIMARY KEY,
+  capabilities   TEXT[]      NOT NULL,  -- e.g. {&#39;x86_64-linux&#39;,&#39;nixos-microvm&#39;,&#39;wasm-component&#39;,&#39;amd-radv&#39;}
+  free_ram_mb    INTEGER     NOT NULL,
+  active_slots   INTEGER     NOT NULL DEFAULT 0,
+  max_slots      INTEGER     NOT NULL,
+  heartbeat_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  meta_json      JSONB       NOT NULL DEFAULT &#39;{}&#39;::jsonb
+);
+
+CREATE TABLE work_units (
+  work_unit_id   TEXT PRIMARY KEY,
+  task_ref       TEXT        NOT NULL,
+  status         TEXT        NOT NULL CHECK (status IN (&#39;queued&#39;,&#39;leased&#39;,&#39;running&#39;,&#39;succeeded&#39;,&#39;failed&#39;,&#39;blocked&#39;)),
+  runtime        TEXT        NOT NULL CHECK (runtime IN (&#39;wasm&#39;,&#39;beam&#39;,&#39;nixos-microvm&#39;,&#39;native&#39;)),
+  required_caps  TEXT[]      NOT NULL DEFAULT &#39;{}&#39;,
+  min_ram_mb     INTEGER     NOT NULL DEFAULT 256,
+  recovery_class TEXT        NOT NULL DEFAULT &#39;durable-workflow&#39;,
+  spec_json      JSONB       NOT NULL,  -- declarative steps, flake ref, capability manifest
+  receipt_json   JSONB,                 -- compact structured output, exit codes, block_ref, artifact hashes
+  node_id        TEXT        REFERENCES nodes(node_id),
+  lease_until    TIMESTAMPTZ,
+  fencing_token  BIGINT      NOT NULL DEFAULT 0,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX work_units_queue_idx   ON work_units (status, runtime, created_at) WHERE status = &#39;queued&#39;;
+CREATE INDEX work_units_spec_gin    ON work_units USING GIN (spec_json);
+CREATE INDEX work_units_receipt_gin ON work_units USING GIN (receipt_json);
+
+-- Atomic capability- and capacity-aware lease claim by an eligible worker node:
+WITH candidate AS (
+  SELECT w.work_unit_id
+  FROM work_units w
+  JOIN nodes n ON n.node_id = $1
+  WHERE w.status = &#39;queued&#39;
+    AND w.required_caps &lt;@ n.capabilities
+    AND w.min_ram_mb &lt;= n.free_ram_mb
+    AND n.active_slots &lt; n.max_slots
+  ORDER BY w.created_at
+  FOR UPDATE OF w SKIP LOCKED
+  LIMIT 1
+)
+UPDATE work_units w
+SET status        = &#39;leased&#39;,
+    node_id       = $1,
+    lease_until   = now() + interval &#39;5 minutes&#39;,
+    fencing_token = w.fencing_token + 1,
+    updated_at    = now()
+FROM candidate c
+WHERE w.work_unit_id = c.work_unit_id
+RETURNING w.work_unit_id, w.fencing_token, w.spec_json;</code></pre>
+<p>The division of wire protocols stays explicit: <strong><code>pgwire</code> + <code>jsonb</code></strong> governs the durable control plane (Work Units, leases, checkpoints, capability ledger, audit log and <code>LISTEN/NOTIFY</code> wakeups), while <strong>Rex / <code>iroh</code></strong> governs the live interaction and data plane (optional PTYs, mobile reconnects, streaming logs and bulk artifacts).</p>
+</section>
 </section>
 <section id="conclusion" class="level2">
 <h2>Conclusion</h2>

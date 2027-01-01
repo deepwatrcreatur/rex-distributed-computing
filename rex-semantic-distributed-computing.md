@@ -694,6 +694,73 @@ Matching a Work Unit's manifest against those tables lets the scheduler pick the
 
 In this synthesis, Stonebraker's database-as-scheduler does not replace Linux on bare metal—it sits **above** Linux, Wasm and BEAM as the transactional ledger of capabilities, leases, capacity and durable workflow state. Local Erlang-style supervision keeps each node healthy; Rex blocks expose live, typed execution across all of them without SSH.
 
+### Control-plane contract: PostgreSQL wire protocol and `jsonb` Work Objects
+
+Two practical choices make this database-backed control plane viable across heterogeneous runtimes without repeating the CORBA/TUNES adoption wall:
+
+1. **Hybrid relational + `jsonb` storage.** Keep scheduling invariants, capability filters and lease fencing in strict, indexed SQL columns, while storing extensible Work Unit specs, step manifests and compact typed receipts in PostgreSQL `jsonb` columns (GIN-indexed for audit and JSONPath queries). Large raw logs and build artifacts remain outside the database in blob storage or addressable Rex blocks, referenced only by content digest and `block_ref`.
+2. **PostgreSQL wire-protocol (`pgwire`) compatibility.** Speaking `pgwire` as the control-plane contract means Rust, Python, Go, Elixir/BEAM, `psql`, DBOS SDKs and fleet dashboards work immediately with zero bespoke RPC client libraries—and lets operators start on ordinary PostgreSQL while retaining the freedom to swap in a specialized or distributed Stonebraker-style transactional engine underneath later.
+
+An illustrative control-plane schema and atomic placement query (**hypothetical interface**, not a shipped Rex or DBOS API):
+
+```sql
+CREATE TABLE nodes (
+  node_id        TEXT PRIMARY KEY,
+  capabilities   TEXT[]      NOT NULL,  -- e.g. {'x86_64-linux','nixos-microvm','wasm-component','amd-radv'}
+  free_ram_mb    INTEGER     NOT NULL,
+  active_slots   INTEGER     NOT NULL DEFAULT 0,
+  max_slots      INTEGER     NOT NULL,
+  heartbeat_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  meta_json      JSONB       NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE TABLE work_units (
+  work_unit_id   TEXT PRIMARY KEY,
+  task_ref       TEXT        NOT NULL,
+  status         TEXT        NOT NULL CHECK (status IN ('queued','leased','running','succeeded','failed','blocked')),
+  runtime        TEXT        NOT NULL CHECK (runtime IN ('wasm','beam','nixos-microvm','native')),
+  required_caps  TEXT[]      NOT NULL DEFAULT '{}',
+  min_ram_mb     INTEGER     NOT NULL DEFAULT 256,
+  recovery_class TEXT        NOT NULL DEFAULT 'durable-workflow',
+  spec_json      JSONB       NOT NULL,  -- declarative steps, flake ref, capability manifest
+  receipt_json   JSONB,                 -- compact structured output, exit codes, block_ref, artifact hashes
+  node_id        TEXT        REFERENCES nodes(node_id),
+  lease_until    TIMESTAMPTZ,
+  fencing_token  BIGINT      NOT NULL DEFAULT 0,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX work_units_queue_idx   ON work_units (status, runtime, created_at) WHERE status = 'queued';
+CREATE INDEX work_units_spec_gin    ON work_units USING GIN (spec_json);
+CREATE INDEX work_units_receipt_gin ON work_units USING GIN (receipt_json);
+
+-- Atomic capability- and capacity-aware lease claim by an eligible worker node:
+WITH candidate AS (
+  SELECT w.work_unit_id
+  FROM work_units w
+  JOIN nodes n ON n.node_id = $1
+  WHERE w.status = 'queued'
+    AND w.required_caps <@ n.capabilities
+    AND w.min_ram_mb <= n.free_ram_mb
+    AND n.active_slots < n.max_slots
+  ORDER BY w.created_at
+  FOR UPDATE OF w SKIP LOCKED
+  LIMIT 1
+)
+UPDATE work_units w
+SET status        = 'leased',
+    node_id       = $1,
+    lease_until   = now() + interval '5 minutes',
+    fencing_token = w.fencing_token + 1,
+    updated_at    = now()
+FROM candidate c
+WHERE w.work_unit_id = c.work_unit_id
+RETURNING w.work_unit_id, w.fencing_token, w.spec_json;
+```
+
+The division of wire protocols stays explicit: **`pgwire` + `jsonb`** governs the durable control plane (Work Units, leases, checkpoints, capability ledger, audit log and `LISTEN/NOTIFY` wakeups), while **Rex / `iroh`** governs the live interaction and data plane (optional PTYs, mobile reconnects, streaming logs and bulk artifacts).
+
 ## Conclusion
 
 The original disagreement between object-oriented computing and compatibility-oriented engineering is not resolved by declaring one approach superior.
