@@ -19,7 +19,7 @@
   <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./agent-sandboxes.html">Sandboxes</a></li><li><a href="./research-notes.html">Research notes</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
     <article id="content">
       <header><p class="kicker">Canonical research synthesis</p><h1>From Multiplexer to Distributed Operating Environment</h1>
-      <p class="subtitle">Rex, evolving semantics, portable computation and database-backed execution.</p><div class="meta">30–31 December 2026 · 45 min read</div>
+      <p class="subtitle">Rex, evolving semantics, portable computation and database-backed execution.</p><div class="meta">30–31 December 2026 · 48 min read</div>
       <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
       <details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol></details><p><strong>Status:</strong> Exploratory research, not a Superlogical roadmap, implementation specification or benchmark report. This document consolidates a sustained conversation about Nushell, Rex, OSC 7501, historical distributed object systems (including TUNES), the web, WebAssembly, Erlang/OTP, DBOS, and Linux microVM agent sandboxes. Its central purpose is to preserve the reasoning in a form that a human or another research agent can revisit, challenge and extend.</p>
 <section id="executive-summary" class="level2">
@@ -94,6 +94,11 @@
 <td>1995–2003 (revisited 31 Dec 2026)</td>
 <td><a href="https://tunes.org/papers/WhyNewOS/WhyNewOS.html">François-René Rideau, <em>Why a New OS?</em> (TUNES)</a></td>
 <td>Historical critique of file/process/application silos and manual persistence/distribution; informs Section 12's analysis of why modern agent sandboxes default to Linux microVMs with credential brokers instead of clean-slate reflective runtimes.</td>
+</tr>
+<tr>
+<td>31 December 2026</td>
+<td><a href="https://x.com/lucperkins/status/2138753711962755229">Luc Perkins's preview of <code>stead</code> on X</a></td>
+<td>In the supplied screenshot, Perkins previews <code>stead</code>, a <code>systemd</code> replacement featuring Erlang-style supervisor trees, TOML config, zero-capability services by default and a single CLI/TUI, running PostgreSQL 18.7 and <code>/nix/store</code> migration scripts inside an <code>aarch64</code> Linux VM. The direct X page was not publicly retrievable; the screenshot is the evidence for the observation.</td>
 </tr>
 </tbody>
 </table></div>
@@ -986,6 +991,88 @@ authority:
 </tbody>
 </table></div>
 <p><strong>How to test and falsify these hypotheses:</strong> Run controlled A/B trials on identical multi-step repository tasks (such as cross-compiling a module, running a benchmark matrix and passing documentation/sanitization checks) comparing (A) an unmodified CLI coding agent in a shell-only microVM against (B) the same model fed deterministic Work Unit receipts over Rex blocks. Record total input/output tokens, wall-clock duration, pass rate on first attempt, retry count and post-run workspace/queue hygiene violations. If receipt-generation adapter maintenance outweighs token and reliability gains on real repos, the typed Work Unit boundary should remain narrow (limited to high-volume build/test/CI loops) rather than universal.</p>
+</section>
+<section id="hierarchical-supervision-pid-1-beam-wasm-and-the-database-scheduler" class="level3">
+<h3>Hierarchical supervision: PID 1, BEAM, Wasm and the database scheduler</h3>
+<p>A recurring question when combining <a href="execution-runtimes.html">Section 6</a> (Wasm, BEAM and native runtimes) with <a href="durable-computation.html">Section 7</a> (Stonebraker's DBOS model) and Linux microVMs is whether <strong>local Erlang-style process supervision</strong> conflicts with <strong>a database-backed fleet scheduler</strong>, or whether one supervision layer can manage Wasm, BEAM and native processes together.</p>
+<p>Luc Perkins's December 2026 preview of <a href="https://x.com/lucperkins/status/2138753711962755229"><code>stead</code></a> (documented from the supplied screenshot) sharpens this picture. Rather than trying to replace the Linux kernel or Nix—the clean-slate trap illustrated by TUNES—<code>stead</code> targets PID 1 (<code>systemd</code>) inside Linux: Erlang-style supervisor trees (e.g., an <code>app</code> tree supervising <code>postgres</code>, a one-shot <code>migrate</code> step, <code>web</code> and a scheduled <code>backup</code> timer), zero-capability services by default, TOML configuration and a single CLI/TUI, running <code>/nix/store</code> artifacts directly inside a lean Linux VM.</p>
+<p>Seen through the lens of our architecture, local supervision and database scheduling do <strong>not</strong> compete; they form a <strong>hierarchical (nested) supervision model</strong> operating on distinct failure domains and time scales:</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Supervision tier</th>
+<th>Scope &amp; time scale</th>
+<th>What it supervises</th>
+<th>What happens on failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Fleet control plane (DBOS-style DBMS)</strong></td>
+<td>Cross-node; milliseconds to days</td>
+<td>Logical Work Units, workflow checkpoints, host leases, fencing tokens, capability audit log</td>
+<td>Host dies or lease expires → reassign Work Unit to another eligible node and resume from last committed checkpoint</td>
+</tr>
+<tr>
+<td><strong>2. Node / microVM PID 1 (<code>stead</code>-style supervisor)</strong></td>
+<td>Single host or microVM; milliseconds to seconds</td>
+<td>OS processes and service trees: microVM daemons, Rex block runner, Wasm host process, BEAM VM node, local proxies</td>
+<td>Daemon crashes or OOMs → restart locally according to supervisor strategy (<code>one_for_one</code> / <code>rest_for_one</code>) with zero default capabilities</td>
+</tr>
+<tr>
+<td><strong>3. In-runtime supervision (BEAM/OTP or Wasm host)</strong></td>
+<td>Single runtime instance; microseconds to milliseconds</td>
+<td>BEAM supervises lightweight concurrent actors; a Wasm runtime (<code>wasmtime</code> / Component Model) enforces linear-memory isolation and imported capabilities per component</td>
+<td>Actor crash is isolated inside BEAM; Wasm trap tears down only that component invocation without taking down the host process</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two architectural rules keep these tiers clean:</p>
+<ol type="1">
+<li><strong>Supervise at the right granularity.</strong> A single <em>fleet</em> control plane can schedule and track Work Units across Linux microVMs, Wasm components and BEAM nodes uniformly, provided each runtime exposes the same thin external lifecycle contract (<code>start</code>, <code>status</code>, <code>cancel</code>, <code>receipt</code>, <code>recovery_class</code>). Locally, however, an OS-level supervisor like <code>stead</code> should supervise the <strong>BEAM VM or Wasm host process</strong>, not flatten millions of lightweight BEAM actors into OS PIDs. Conversely, BEAM/OTP can itself supervise Wasm component invocations (via ports or native bindings) when concurrent actor coordination and sandboxed portable plugins belong in the same service.</li>
+<li><strong>Never let two layers blindly retry non-idempotent effects.</strong> Let local Erlang/<code>stead</code> supervisors auto-restart stateless or idempotent infrastructure daemons (<code>rex</code> daemon, egress proxy, local runner). Run consequential workflow steps (an LLM turn, a <code>git push</code>, an external API mutation) as <code>temporary</code> local children bound to database leases and fencing tokens, so <strong>only the durable database scheduler</strong> decides whether to retry, compensate or escalate to a human.</li>
+</ol>
+</section>
+<section id="capability--and-capacity-aware-placement-across-runtimes" class="level3">
+<h3>Capability- and capacity-aware placement across runtimes</h3>
+<p>Because no single runtime is optimal for every workload, a database-backed fleet scheduler can choose both <strong>which execution runtime</strong> and <strong>which physical node</strong> runs a Work Unit by joining two sets of facts:</p>
+<ul>
+<li><strong>Declarative host capabilities</strong> (naturally sourced from NixOS configurations, as explored in <a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a>): CPU architecture and OS (<code>x86_64-linux</code>, <code>aarch64-linux</code>, <code>arm64-darwin</code>), available runtimes (<code>wasm-component</code>, <code>beam-otp</code>, <code>nixos-microvm</code>, <code>native-host</code>), specialized hardware (AMD RADV, NVIDIA CUDA, Apple Silicon GPU/ScreenCaptureKit), trust zone (<code>disposable-sandbox</code>, <code>trusted-homelab</code>, <code>reference-mac</code>) and cached <code>/nix/store</code> closures.</li>
+<li><strong>Dynamic node capacity</strong> (periodic heartbeats and active lease counts): free RAM, CPU/GPU load, active microVM slots, disk headroom and transport quality (direct peer-to-peer <code>iroh</code> path vs. relayed link).</li>
+</ul>
+<p>Matching a Work Unit's manifest against those tables lets the scheduler pick the <strong>cheapest, tightest isolation boundary that satisfies the task</strong>:</p>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Workload profile</th>
+<th>Preferred runtime boundary</th>
+<th>Placement constraint example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deterministic parser, linter, schema validator, untrusted plugin</td>
+<td><strong>Wasm component</strong> (WIT + capability imports)</td>
+<td>Any node with Wasm host and free CPU; sub-millisecond startup, no VM overhead</td>
+</tr>
+<tr>
+<td>Long-lived concurrent coordinator, protocol router, stateful session fan-out</td>
+<td><strong>BEAM / OTP</strong></td>
+<td>High-uptime control or homelab node with BEAM runtime</td>
+</tr>
+<tr>
+<td>Unmodified compilers, <code>nix build</code>, <code>pytest</code>, untrusted repo builds/tests</td>
+<td><strong>Linux / NixOS microVM</strong> (<code>microvm.nix</code> + zero-capability PID 1 + Rex block runner)</td>
+<td>Linux KVM host with matching ISA, sufficient RAM and warm <code>/nix/store</code></td>
+</tr>
+<tr>
+<td>Hardware- or OS-pinned work (Xcode/iOS signing, ScreenCaptureKit, 4K GPU benchmarks)</td>
+<td><strong>Capability-pinned native host</strong> (via Rex block)</td>
+<td>Specific authorized Mac or GPU workstation matching required device/OS labels</td>
+</tr>
+</tbody>
+</table></div>
+<p>In this synthesis, Stonebraker's database-as-scheduler does not replace Linux on bare metal—it sits <strong>above</strong> Linux, Wasm and BEAM as the transactional ledger of capabilities, leases, capacity and durable workflow state. Local Erlang-style supervision keeps each node healthy; Rex blocks expose live, typed execution across all of them without SSH.</p>
 </section>
 </section>
 <section id="conclusion" class="level2">

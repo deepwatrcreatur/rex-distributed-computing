@@ -143,8 +143,8 @@ def main():
 <a class="deep-dive-link" href="./durable-computation.html"><span><strong>Read the durability deep dive</strong> — DBOS, recovery, scheduling and the proposed architecture</span><span>Read →</span></a></section>
 <section id="sandboxes"><h2>Linux microVMs are the walls; Rex blocks are the work units</h2>
 <p>Modern agent sandboxes converge on isolated Linux microVMs paired with credential brokers and egress proxies. That solves containment while preserving the Linux ecosystem—avoiding the clean-slate migration trap illustrated by TUNES—but leaves agent execution trapped inside raw byte-stream shells.</p>
-<p>Keeping Linux (Ubuntu or declarative NixOS microVMs) as the isolation substrate while dispatching <strong>typed Work Units</strong> to Rex blocks separates deterministic builds, checks and lifecycle transitions from probabilistic LLM reasoning. The hypothesis is sharper operational reliability and lower token overhead—alongside real open obstacles in legacy tool parsing, capability attenuation and protocol fragmentation.</p>
-<a class="deep-dive-link" href="./agent-sandboxes.html"><span><strong>Read the sandboxes deep dive</strong> — TUNES, microVMs, typed work units and why this is hard today</span><span>Read →</span></a></section>
+<p>Keeping Linux (Ubuntu or declarative NixOS microVMs) as the isolation substrate while dispatching <strong>typed Work Units</strong> to Rex blocks separates deterministic builds, checks and lifecycle transitions from probabilistic LLM reasoning. Pairing local Erlang-style process supervision (such as zero-capability PID 1 inside microVMs, BEAM actors and Wasm hosts) with a Stonebraker/DBOS-style transactional fleet scheduler enables capability- and capacity-aware placement across runtimes without forfeiting the Linux ecosystem.</p>
+<a class="deep-dive-link" href="./agent-sandboxes.html"><span><strong>Read the sandboxes deep dive</strong> — TUNES, microVMs, typed work units, hierarchical supervision and placement</span><span>Read →</span></a></section>
 <section id="reading"><h2>Choose your depth</h2>
 <div class="chapter-guide">
 <a class="roadmap-card" href="./semantic-interoperability.html"><span class="roadmap-card-title">From streams to semantics</span><span class="roadmap-card-desc">Adoption economics, historical object systems, program status and typed exchange.</span></a>
@@ -166,13 +166,13 @@ def main():
     dur=render(bynum(7,8,9))
     page('durable-computation.html','Durable Computation, Scheduling and Placement','DBOS and Rex: the distinction between session persistence, durable workflow execution and scheduling in a distributed system.',dur,minutes=12)
     sandboxes=render(bynum(12))
-    page('agent-sandboxes.html','Agent Sandboxes, Linux MicroVMs and Typed Work Units','Why modern agent sandboxes stop at microVMs plus credential brokers, how Rex blocks layer above Linux without a TUNES migration wall, and why typed work units remain hard today.',sandboxes,minutes=8)
+    page('agent-sandboxes.html','Agent Sandboxes, Linux MicroVMs and Typed Work Units','Why modern agent sandboxes stop at microVMs plus credential brokers, how Rex blocks layer above Linux without a TUNES migration wall, and how hierarchical supervision and capability-aware placement unify microVMs, Wasm and BEAM.',sandboxes,minutes=11)
     notes=render(byname('Evidence and origin of the conversation')+'\n'+bynum(10,11)+'\n'+byname('Conclusion','Selected primary sources and further reading','Handoff for future research agents'))
     page('research-notes.html','Research Notes, Sources and Open Questions','Historical anchors, companion volumes, questions for Superlogical and DBOS, and criteria for challenging the proposal.',notes,minutes=9)
     # Preserve the canonical report except for its header, which is rendered by page().
     status_start = preamble.index('**Status:**')
     full_body = render(preamble[status_start:]+'\n'+text[first_heading:])
-    page('report.html','From Multiplexer to Distributed Operating Environment','Rex, evolving semantics, portable computation and database-backed execution.',full_body,full=True,minutes=45)
+    page('report.html','From Multiplexer to Distributed Operating Environment','Rex, evolving semantics, portable computation and database-backed execution.',full_body,full=True,minutes=48)
 
 if __name__=='__main__':
     main()

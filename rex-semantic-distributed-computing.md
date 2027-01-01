@@ -48,6 +48,7 @@ The following public conversations are useful historical anchors.
 | December 2026 | [Anwer Khan's X discussion](https://x.com/deepwatrcreatur/status/2137914892631802058) | Prompted discussion of HSVSphere's critique of existing computing abstractions and Hashimoto's pragmatic engineering philosophy. The supplied screenshot and conversation, not a complete retrieved thread, underpin the interpretation here. |
 | December 2026 | [herdr-core documentation](https://herdr.dev/core/) and [source repository](https://github.com/herdrdev/herdr-core) | Independent, documented consumption of OSC 7501 and exposure of semantic status through an API. |
 | 1995–2003 (revisited 31 Dec 2026) | [François-René Rideau, *Why a New OS?* (TUNES)](https://tunes.org/papers/WhyNewOS/WhyNewOS.html) | Historical critique of file/process/application silos and manual persistence/distribution; informs Section 12's analysis of why modern agent sandboxes default to Linux microVMs with credential brokers instead of clean-slate reflective runtimes. |
+| 31 December 2026 | [Luc Perkins's preview of `stead` on X](https://x.com/lucperkins/status/2138753711962755229) | In the supplied screenshot, Perkins previews `stead`, a `systemd` replacement featuring Erlang-style supervisor trees, TOML config, zero-capability services by default and a single CLI/TUI, running PostgreSQL 18.7 and `/nix/store` migration scripts inside an `aarch64` Linux VM. The direct X page was not publicly retrievable; the screenshot is the evidence for the observation. |
 
 The discussion also included a screenshot of a post about the Blood programming language and the cost of developing or auditing its cryptography. This report treats that as motivation for a general question about cross-language component reuse. It does **not** establish whether Blood reimplements cryptographic primitives or instead audits its integration, and the exact post URL was not supplied. Similarly, the observation that Hashimoto sometimes recommends a technically less attractive solution for the customer's sake is an interpretive premise of the thread, not a verified verbatim quotation.
 
@@ -655,6 +656,43 @@ The following estimates are **architectural hypotheses**, not controlled benchma
 | **Context pollution** | Long terminal scrollback degrades model attention over multi-turn runs | Tight context focused on code diff + failing assertion | Lower retry rate and less reasoning drift over long tasks |
 
 **How to test and falsify these hypotheses:** Run controlled A/B trials on identical multi-step repository tasks (such as cross-compiling a module, running a benchmark matrix and passing documentation/sanitization checks) comparing (A) an unmodified CLI coding agent in a shell-only microVM against (B) the same model fed deterministic Work Unit receipts over Rex blocks. Record total input/output tokens, wall-clock duration, pass rate on first attempt, retry count and post-run workspace/queue hygiene violations. If receipt-generation adapter maintenance outweighs token and reliability gains on real repos, the typed Work Unit boundary should remain narrow (limited to high-volume build/test/CI loops) rather than universal.
+
+### Hierarchical supervision: PID 1, BEAM, Wasm and the database scheduler
+
+A recurring question when combining [Section 6](execution-runtimes.html) (Wasm, BEAM and native runtimes) with [Section 7](durable-computation.html) (Stonebraker's DBOS model) and Linux microVMs is whether **local Erlang-style process supervision** conflicts with **a database-backed fleet scheduler**, or whether one supervision layer can manage Wasm, BEAM and native processes together.
+
+Luc Perkins's December 2026 preview of [`stead`](https://x.com/lucperkins/status/2138753711962755229) (documented from the supplied screenshot) sharpens this picture. Rather than trying to replace the Linux kernel or Nix—the clean-slate trap illustrated by TUNES—`stead` targets PID 1 (`systemd`) inside Linux: Erlang-style supervisor trees (e.g., an `app` tree supervising `postgres`, a one-shot `migrate` step, `web` and a scheduled `backup` timer), zero-capability services by default, TOML configuration and a single CLI/TUI, running `/nix/store` artifacts directly inside a lean Linux VM.
+
+Seen through the lens of our architecture, local supervision and database scheduling do **not** compete; they form a **hierarchical (nested) supervision model** operating on distinct failure domains and time scales:
+
+| Supervision tier | Scope & time scale | What it supervises | What happens on failure |
+| --- | --- | --- | --- |
+| **1. Fleet control plane (DBOS-style DBMS)** | Cross-node; milliseconds to days | Logical Work Units, workflow checkpoints, host leases, fencing tokens, capability audit log | Host dies or lease expires → reassign Work Unit to another eligible node and resume from last committed checkpoint |
+| **2. Node / microVM PID 1 (`stead`-style supervisor)** | Single host or microVM; milliseconds to seconds | OS processes and service trees: microVM daemons, Rex block runner, Wasm host process, BEAM VM node, local proxies | Daemon crashes or OOMs → restart locally according to supervisor strategy (`one_for_one` / `rest_for_one`) with zero default capabilities |
+| **3. In-runtime supervision (BEAM/OTP or Wasm host)** | Single runtime instance; microseconds to milliseconds | BEAM supervises lightweight concurrent actors; a Wasm runtime (`wasmtime` / Component Model) enforces linear-memory isolation and imported capabilities per component | Actor crash is isolated inside BEAM; Wasm trap tears down only that component invocation without taking down the host process |
+
+Two architectural rules keep these tiers clean:
+
+1. **Supervise at the right granularity.** A single *fleet* control plane can schedule and track Work Units across Linux microVMs, Wasm components and BEAM nodes uniformly, provided each runtime exposes the same thin external lifecycle contract (`start`, `status`, `cancel`, `receipt`, `recovery_class`). Locally, however, an OS-level supervisor like `stead` should supervise the **BEAM VM or Wasm host process**, not flatten millions of lightweight BEAM actors into OS PIDs. Conversely, BEAM/OTP can itself supervise Wasm component invocations (via ports or native bindings) when concurrent actor coordination and sandboxed portable plugins belong in the same service.
+2. **Never let two layers blindly retry non-idempotent effects.** Let local Erlang/`stead` supervisors auto-restart stateless or idempotent infrastructure daemons (`rex` daemon, egress proxy, local runner). Run consequential workflow steps (an LLM turn, a `git push`, an external API mutation) as `temporary` local children bound to database leases and fencing tokens, so **only the durable database scheduler** decides whether to retry, compensate or escalate to a human.
+
+### Capability- and capacity-aware placement across runtimes
+
+Because no single runtime is optimal for every workload, a database-backed fleet scheduler can choose both **which execution runtime** and **which physical node** runs a Work Unit by joining two sets of facts:
+
+- **Declarative host capabilities** (naturally sourced from NixOS configurations, as explored in [Nix Infrastructure Research](https://deepwatrcreatur.github.io/nix-infrastructure-research/)): CPU architecture and OS (`x86_64-linux`, `aarch64-linux`, `arm64-darwin`), available runtimes (`wasm-component`, `beam-otp`, `nixos-microvm`, `native-host`), specialized hardware (AMD RADV, NVIDIA CUDA, Apple Silicon GPU/ScreenCaptureKit), trust zone (`disposable-sandbox`, `trusted-homelab`, `reference-mac`) and cached `/nix/store` closures.
+- **Dynamic node capacity** (periodic heartbeats and active lease counts): free RAM, CPU/GPU load, active microVM slots, disk headroom and transport quality (direct peer-to-peer `iroh` path vs. relayed link).
+
+Matching a Work Unit's manifest against those tables lets the scheduler pick the **cheapest, tightest isolation boundary that satisfies the task**:
+
+| Workload profile | Preferred runtime boundary | Placement constraint example |
+| --- | --- | --- |
+| Deterministic parser, linter, schema validator, untrusted plugin | **Wasm component** (WIT + capability imports) | Any node with Wasm host and free CPU; sub-millisecond startup, no VM overhead |
+| Long-lived concurrent coordinator, protocol router, stateful session fan-out | **BEAM / OTP** | High-uptime control or homelab node with BEAM runtime |
+| Unmodified compilers, `nix build`, `pytest`, untrusted repo builds/tests | **Linux / NixOS microVM** (`microvm.nix` + zero-capability PID 1 + Rex block runner) | Linux KVM host with matching ISA, sufficient RAM and warm `/nix/store` |
+| Hardware- or OS-pinned work (Xcode/iOS signing, ScreenCaptureKit, 4K GPU benchmarks) | **Capability-pinned native host** (via Rex block) | Specific authorized Mac or GPU workstation matching required device/OS labels |
+
+In this synthesis, Stonebraker's database-as-scheduler does not replace Linux on bare metal—it sits **above** Linux, Wasm and BEAM as the transactional ledger of capabilities, leases, capacity and durable workflow state. Local Erlang-style supervision keeps each node healthy; Rex blocks expose live, typed execution across all of them without SSH.
 
 ## Conclusion
 
