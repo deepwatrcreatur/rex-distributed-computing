@@ -2,7 +2,7 @@
 
 **Rex, evolving semantics, portable computation and database-backed execution**
 
-Research synthesis and architectural proposal · 30–31 December 2026
+Research synthesis and architectural proposal · 30 December 2026 – 1 January 2027
 
 **Status:** Exploratory research, not a Superlogical roadmap, implementation specification or benchmark report. This document consolidates a sustained conversation about Nushell, Rex, OSC 7501, historical distributed object systems (including TUNES), the web, WebAssembly, Erlang/OTP, DBOS, and Linux microVM agent sandboxes. Its central purpose is to preserve the reasoning in a form that a human or another research agent can revisit, challenge and extend.
 
@@ -761,6 +761,38 @@ RETURNING w.work_unit_id, w.fencing_token, w.spec_json;
 
 The division of wire protocols stays explicit: **`pgwire` + `jsonb`** governs the durable control plane (Work Units, leases, checkpoints, capability ledger, audit log and `LISTEN/NOTIFY` wakeups), while **Rex / `iroh`** governs the live interaction and data plane (optional PTYs, mobile reconnects, streaming logs and bulk artifacts).
 
+### Evolutionary pathway and explicit non-goals
+
+*Added 1 January 2027.* To keep partners and autonomous research or coding agents aligned, the project states both its intended evolutionary pathway and what it is **not** attempting to build.
+
+#### Technical grounding (avoiding common conflations)
+
+- **DBOS's actual engine lineage:** The 2021–2022 MIT/Stanford DBOS research prototype used **VoltDB** (Stonebraker's partitioned, in-memory OLTP engine), while commercial DBOS runs on **PostgreSQL** (`pgwire`). [**FoundationDB**](https://www.foundationdb.org/) is an independent distributed transactional key-value store with a kindred architecture and industry-leading [deterministic simulation testing](https://apple.github.io/foundationdb/testing.html); it is not Stonebraker's own DBOS backend.
+- **How [TigerBeetle](https://docs.tigerbeetle.com/) approaches bare-metal performance:** TigerBeetle runs on **Linux**, not raw bare metal. It uses Linux's [`io_uring`](https://kernel.dk/io_uring.pdf) and `O_DIRECT` to bypass the kernel page cache and VFS buffering (and can write directly to pre-allocated storage/raw block devices), treating Linux as a thin hardware and interrupt layer while applying FoundationDB-style deterministic simulation testing for [safety](https://docs.tigerbeetle.com/concepts/safety/).
+
+#### Explicit non-goals
+
+1. **No bare-metal replacement of Linux or its hardware driver ecosystem.** Rebuilding drivers for thousands of GPUs, NICs, NVMe controllers, USB/Thunderbolt devices and ACPI quirks reproduces the TUNES migration wall. On physical workstations and hypervisor hosts, Linux remains the hardware, driver and bypass substrate (using `KVM`, `io_uring`, `O_DIRECT`, `sched_ext` and Landlock/seccomp).
+2. **No mechanical LLM conversion of the Linux kernel corpus.** Feeding tens of millions of lines of Linux C code to an LLM team to produce a new kernel and init system is explicitly a non-goal. Mechanical translation preserves Linux's legacy security model (ambient UID/GID authority and mutable global VFS state), whereas architectural redesign breaks undocumented hardware errata and implicit POSIX/procfs quirks faster than verification can prove safety. Code generation is no longer the bottleneck; **verification and security assurance** are.
+3. **No single mandatory runtime.** We do not force compilers into Wasm, actors into Linux microVMs or simple linters into full virtual machines.
+
+#### The virtio-only microVM unlock—and where LLM teams *do* create leverage
+
+Inside a cloud or local microVM (Firecracker, Cloud Hypervisor, QEMU), a guest does **not** need Linux's hardware driver suite: it interacts with only roughly five virtual devices (`virtio-blk`, `virtio-net`, `virtio-vsock`, `virtio-fs`, and console/RNG). That removes the hardware-driver moat inside sandboxes and leaves **userland ELF ABI compatibility** as the real dividing line:
+
+- **Arbitrary Linux toolchains (`gcc`, `clang`, `rustc`, `nix`, `git`, `pytest`):** Run a stripped, virtio-only Linux microVM kernel (~5 MB, zero physical hardware drivers) with a minimal zero-capability PID 1 (`stead`-style) and a shared read-only `/nix/store` over `virtiofs`.
+- **Non-ELF / capability-native workloads (Wasm components, BEAM actors, single-purpose database or storage appliances):** Can execute directly inside a lean virtio-only guest or host runtime without a full multi-user Linux userland.
+
+This defines the exact boundary where LLM-assisted engineering teams paired with deterministic simulation testing are high-leverage: **bounded, spec-driven components (roughly 20k–150k lines)** such as a zero-capability PID 1 supervisor, a virtio microVM Work Unit runner (`afo-exec-block`), Wasm/BEAM runtime adapters and a `pgwire`-compatible control plane—not rewriting 40 million lines of hardware drivers.
+
+#### Three-stage evolutionary pathway
+
+| Stage | Objective | Concrete layers | Migration property |
+| --- | --- | --- | --- |
+| **Stage 1 (Current — prototyped)** | Prove the control-plane and Work Unit contracts on existing infrastructure | Linux + KVM hosts; stripped virtio-only NixOS microVMs; zero-cap PID 1 (`stead`-style); PostgreSQL (`pgwire` + `jsonb`) placement & fencing ledger; Rex blocks (`afo-exec-block` in `agent-fleet-ops`) | Unmodified compilers, CLI agents and `psql`/DBOS tools work on day one |
+| **Stage 2 (Bypass & specialize)** | Remove POSIX/VM overhead where workloads do not need a full Linux ELF environment | Add Wasm (WIT) and BEAM/OTP executors under the same `pgwire` Work Unit schema; use `io_uring`/`O_DIRECT` and `virtio-vsock`/`iroh` on hot data/storage paths | Tasks transparently move to cheaper, tighter runtimes via capability labels |
+| **Stage 3 (Swap engines behind stable contracts)** | Approach Stonebraker's bare-metal/transactional OS performance without a flag day | Swap in a high-throughput transactional engine (VoltDB/FoundationDB/TigerBeetle-class) behind the same `pgwire` contract, and optional virtio-only capability guests for non-ELF runtimes | Workers, dashboards, Rex blocks and Work Unit specs require zero rewrites |
+
 ## Conclusion
 
 The original disagreement between object-oriented computing and compatibility-oriented engineering is not resolved by declaring one approach superior.
@@ -806,6 +838,10 @@ In that sense, Hashimoto and Stonebraker may be approaching the same historical 
 - [Fly.io Sprites](https://sprites.dev/).
 - [Anthropic Engineering, Beyond Permission Prompts: Making Claude Code More Secure and Autonomous (Sandboxing)](https://www.anthropic.com/engineering/claude-code-sandboxing).
 - [microvm.nix — Declarative NixOS MicroVMs](https://github.com/microvm-nix/microvm.nix).
+- [TigerBeetle Documentation](https://docs.tigerbeetle.com/) and [Safety & Deterministic Simulation](https://docs.tigerbeetle.com/concepts/safety/) ([GitHub](https://github.com/tigerbeetle/tigerbeetle)).
+- [FoundationDB](https://www.foundationdb.org/) and [Simulation and Testing](https://apple.github.io/foundationdb/testing.html).
+- [Jens Axboe, Efficient IO with `io_uring`](https://kernel.dk/io_uring.pdf).
+- [Linux Kernel Documentation, Extensible Scheduler Class (`sched_ext`)](https://docs.kernel.org/scheduler/sched-ext.html).
 
 ## Handoff for future research agents
 

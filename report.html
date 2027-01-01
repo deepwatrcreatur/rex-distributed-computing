@@ -19,7 +19,7 @@
   <main class="page-grid" id="top"><aside class="toc" aria-label="Table of contents"><p class="toc-title">On this page</p><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol><hr class="toc-divider"><p class="toc-title">In this volume</p><ul class="toc-companion"><li><a href="./index.html">Overview</a></li><li><a href="./semantic-interoperability.html">Semantics</a></li><li><a href="./execution-runtimes.html">Execution</a></li><li><a href="./durable-computation.html">Durability</a></li><li><a href="./agent-sandboxes.html">Sandboxes</a></li><li><a href="./research-notes.html">Research notes</a></li></ul><hr class="toc-divider"><p class="toc-title">Companion collections</p><ul class="toc-companion"><li><a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">Workspace-Native Forge</a></li><li><a href="https://deepwatrcreatur.github.io/agent-mesh-transport/">Agent Mesh Transport</a></li><li><a href="https://deepwatrcreatur.github.io/nix-infrastructure-research/">Nix Infrastructure Research</a></li></ul></aside>
     <article id="content">
       <header><p class="kicker">Canonical research synthesis</p><h1>From Multiplexer to Distributed Operating Environment</h1>
-      <p class="subtitle">Rex, evolving semantics, portable computation and database-backed execution.</p><div class="meta">30–31 December 2026 · 48 min read</div>
+      <p class="subtitle">Rex, evolving semantics, portable computation and database-backed execution.</p><div class="meta">30 Dec 2026 – 1 Jan 2027 · 52 min read</div>
       <div class="source-links"><a href="./report.html">Full report</a><a href="./rex-semantic-distributed-computing.md" download>Markdown source</a></div></header>
       <details class="mobile-toc"><summary>On this page</summary><ol><li><a href="#executive-summary">Executive summary</a></li><li><a href="#reading-guide">Reading guide</a></li><li><a href="#evidence-and-origin-of-the-conversation">Evidence and origin of the conversation</a></li><li><a href="#1-the-architectural-disagreement">1. The architectural disagreement</a></li><li><a href="#2-osc-7501-as-an-adoption-strategy">2. OSC 7501 as an adoption strategy</a></li><li><a href="#3-historical-lessons-corba-plan-9-and-the-web">3. Historical lessons: CORBA, Plan 9 and the web</a></li><li><a href="#4-what-is-a-rex-block">4. What is a Rex block?</a></li><li><a href="#5-from-specialized-terminal-protocols-to-semantic-exchange">5. From specialized terminal protocols to semantic exchange</a></li><li><a href="#6-wasm-beam-native-code-and-the-economics-of-reuse">6. Wasm, BEAM, native code and the economics of reuse</a></li><li><a href="#7-dbos-durable-workflows-and-scheduling">7. DBOS, durable workflows and scheduling</a></li><li><a href="#8-proposed-architecture">8. Proposed architecture</a></li><li><a href="#9-an-incremental-research-and-implementation-plan">9. An incremental research and implementation plan</a></li><li><a href="#10-connections-to-the-existing-research-collection">10. Connections to the existing research collection</a></li><li><a href="#11-outstanding-questions-and-falsification-criteria">11. Outstanding questions and falsification criteria</a></li><li><a href="#12-agent-sandboxes-linux-microvms-and-typed-work-units">12. Agent sandboxes, Linux microVMs and typed work units</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#selected-primary-sources-and-further-reading">Selected primary sources and further reading</a></li><li><a href="#handoff-for-future-research-agents">Handoff for future research agents</a></li></ol></details><p><strong>Status:</strong> Exploratory research, not a Superlogical roadmap, implementation specification or benchmark report. This document consolidates a sustained conversation about Nushell, Rex, OSC 7501, historical distributed object systems (including TUNES), the web, WebAssembly, Erlang/OTP, DBOS, and Linux microVM agent sandboxes. Its central purpose is to preserve the reasoning in a form that a human or another research agent can revisit, challenge and extend.</p>
 <section id="executive-summary" class="level2">
@@ -1137,6 +1137,67 @@ WHERE w.work_unit_id = c.work_unit_id
 RETURNING w.work_unit_id, w.fencing_token, w.spec_json;</code></pre>
 <p>The division of wire protocols stays explicit: <strong><code>pgwire</code> + <code>jsonb</code></strong> governs the durable control plane (Work Units, leases, checkpoints, capability ledger, audit log and <code>LISTEN/NOTIFY</code> wakeups), while <strong>Rex / <code>iroh</code></strong> governs the live interaction and data plane (optional PTYs, mobile reconnects, streaming logs and bulk artifacts).</p>
 </section>
+<section id="evolutionary-pathway-and-explicit-non-goals" class="level3">
+<h3>Evolutionary pathway and explicit non-goals</h3>
+<p><em>Added 1 January 2027.</em> To keep partners and autonomous research or coding agents aligned, the project states both its intended evolutionary pathway and what it is <strong>not</strong> attempting to build.</p>
+<section id="technical-grounding-avoiding-common-conflations" class="level4">
+<h4>Technical grounding (avoiding common conflations)</h4>
+<ul>
+<li><strong>DBOS's actual engine lineage:</strong> The 2021–2022 MIT/Stanford DBOS research prototype used <strong>VoltDB</strong> (Stonebraker's partitioned, in-memory OLTP engine), while commercial DBOS runs on <strong>PostgreSQL</strong> (<code>pgwire</code>). <a href="https://www.foundationdb.org/"><strong>FoundationDB</strong></a> is an independent distributed transactional key-value store with a kindred architecture and industry-leading <a href="https://apple.github.io/foundationdb/testing.html">deterministic simulation testing</a>; it is not Stonebraker's own DBOS backend.</li>
+<li><strong>How <a href="https://docs.tigerbeetle.com/">TigerBeetle</a> approaches bare-metal performance:</strong> TigerBeetle runs on <strong>Linux</strong>, not raw bare metal. It uses Linux's <a href="https://kernel.dk/io_uring.pdf"><code>io_uring</code></a> and <code>O_DIRECT</code> to bypass the kernel page cache and VFS buffering (and can write directly to pre-allocated storage/raw block devices), treating Linux as a thin hardware and interrupt layer while applying FoundationDB-style deterministic simulation testing for <a href="https://docs.tigerbeetle.com/concepts/safety/">safety</a>.</li>
+</ul>
+</section>
+<section id="explicit-non-goals" class="level4">
+<h4>Explicit non-goals</h4>
+<ol type="1">
+<li><strong>No bare-metal replacement of Linux or its hardware driver ecosystem.</strong> Rebuilding drivers for thousands of GPUs, NICs, NVMe controllers, USB/Thunderbolt devices and ACPI quirks reproduces the TUNES migration wall. On physical workstations and hypervisor hosts, Linux remains the hardware, driver and bypass substrate (using <code>KVM</code>, <code>io_uring</code>, <code>O_DIRECT</code>, <code>sched_ext</code> and Landlock/seccomp).</li>
+<li><strong>No mechanical LLM conversion of the Linux kernel corpus.</strong> Feeding tens of millions of lines of Linux C code to an LLM team to produce a new kernel and init system is explicitly a non-goal. Mechanical translation preserves Linux's legacy security model (ambient UID/GID authority and mutable global VFS state), whereas architectural redesign breaks undocumented hardware errata and implicit POSIX/procfs quirks faster than verification can prove safety. Code generation is no longer the bottleneck; <strong>verification and security assurance</strong> are.</li>
+<li><strong>No single mandatory runtime.</strong> We do not force compilers into Wasm, actors into Linux microVMs or simple linters into full virtual machines.</li>
+</ol>
+</section>
+<section id="the-virtio-only-microvm-unlockand-where-llm-teams-do-create-leverage" class="level4">
+<h4>The virtio-only microVM unlock—and where LLM teams <em>do</em> create leverage</h4>
+<p>Inside a cloud or local microVM (Firecracker, Cloud Hypervisor, QEMU), a guest does <strong>not</strong> need Linux's hardware driver suite: it interacts with only roughly five virtual devices (<code>virtio-blk</code>, <code>virtio-net</code>, <code>virtio-vsock</code>, <code>virtio-fs</code>, and console/RNG). That removes the hardware-driver moat inside sandboxes and leaves <strong>userland ELF ABI compatibility</strong> as the real dividing line:</p>
+<ul>
+<li><strong>Arbitrary Linux toolchains (<code>gcc</code>, <code>clang</code>, <code>rustc</code>, <code>nix</code>, <code>git</code>, <code>pytest</code>):</strong> Run a stripped, virtio-only Linux microVM kernel (~5 MB, zero physical hardware drivers) with a minimal zero-capability PID 1 (<code>stead</code>-style) and a shared read-only <code>/nix/store</code> over <code>virtiofs</code>.</li>
+<li><strong>Non-ELF / capability-native workloads (Wasm components, BEAM actors, single-purpose database or storage appliances):</strong> Can execute directly inside a lean virtio-only guest or host runtime without a full multi-user Linux userland.</li>
+</ul>
+<p>This defines the exact boundary where LLM-assisted engineering teams paired with deterministic simulation testing are high-leverage: <strong>bounded, spec-driven components (roughly 20k–150k lines)</strong> such as a zero-capability PID 1 supervisor, a virtio microVM Work Unit runner (<code>afo-exec-block</code>), Wasm/BEAM runtime adapters and a <code>pgwire</code>-compatible control plane—not rewriting 40 million lines of hardware drivers.</p>
+</section>
+<section id="three-stage-evolutionary-pathway" class="level4">
+<h4>Three-stage evolutionary pathway</h4>
+<div class="table-wrap" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Objective</th>
+<th>Concrete layers</th>
+<th>Migration property</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Stage 1 (Current — prototyped)</strong></td>
+<td>Prove the control-plane and Work Unit contracts on existing infrastructure</td>
+<td>Linux + KVM hosts; stripped virtio-only NixOS microVMs; zero-cap PID 1 (<code>stead</code>-style); PostgreSQL (<code>pgwire</code> + <code>jsonb</code>) placement &amp; fencing ledger; Rex blocks (<code>afo-exec-block</code> in <code>agent-fleet-ops</code>)</td>
+<td>Unmodified compilers, CLI agents and <code>psql</code>/DBOS tools work on day one</td>
+</tr>
+<tr>
+<td><strong>Stage 2 (Bypass &amp; specialize)</strong></td>
+<td>Remove POSIX/VM overhead where workloads do not need a full Linux ELF environment</td>
+<td>Add Wasm (WIT) and BEAM/OTP executors under the same <code>pgwire</code> Work Unit schema; use <code>io_uring</code>/<code>O_DIRECT</code> and <code>virtio-vsock</code>/<code>iroh</code> on hot data/storage paths</td>
+<td>Tasks transparently move to cheaper, tighter runtimes via capability labels</td>
+</tr>
+<tr>
+<td><strong>Stage 3 (Swap engines behind stable contracts)</strong></td>
+<td>Approach Stonebraker's bare-metal/transactional OS performance without a flag day</td>
+<td>Swap in a high-throughput transactional engine (VoltDB/FoundationDB/TigerBeetle-class) behind the same <code>pgwire</code> contract, and optional virtio-only capability guests for non-ELF runtimes</td>
+<td>Workers, dashboards, Rex blocks and Work Unit specs require zero rewrites</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+</section>
 </section>
 <section id="conclusion" class="level2">
 <h2>Conclusion</h2>
@@ -1177,6 +1238,10 @@ RETURNING w.work_unit_id, w.fencing_token, w.spec_json;</code></pre>
 <li><a href="https://sprites.dev/">Fly.io Sprites</a>.</li>
 <li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic Engineering, Beyond Permission Prompts: Making Claude Code More Secure and Autonomous (Sandboxing)</a>.</li>
 <li><a href="https://github.com/microvm-nix/microvm.nix">microvm.nix — Declarative NixOS MicroVMs</a>.</li>
+<li><a href="https://docs.tigerbeetle.com/">TigerBeetle Documentation</a> and <a href="https://docs.tigerbeetle.com/concepts/safety/">Safety &amp; Deterministic Simulation</a> (<a href="https://github.com/tigerbeetle/tigerbeetle">GitHub</a>).</li>
+<li><a href="https://www.foundationdb.org/">FoundationDB</a> and <a href="https://apple.github.io/foundationdb/testing.html">Simulation and Testing</a>.</li>
+<li><a href="https://kernel.dk/io_uring.pdf">Jens Axboe, Efficient IO with <code>io_uring</code></a>.</li>
+<li><a href="https://docs.kernel.org/scheduler/sched-ext.html">Linux Kernel Documentation, Extensible Scheduler Class (<code>sched_ext</code>)</a>.</li>
 </ul>
 </section>
 <section id="handoff-for-future-research-agents" class="level2">

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'rex-semantic-distributed-computing.md'
 REPO = 'https://github.com/deepwatrcreatur/rex-distributed-computing'
 BASE = 'https://deepwatrcreatur.github.io/rex-distributed-computing/'
-DATE = '30–31 December 2026'
+DATE = '30 Dec 2026 – 1 Jan 2027'
 SOURCE_NAME = SOURCE.name
 COLLECTIONS = [
     ('Workspace-Native Forge','https://deepwatrcreatur.github.io/next-gen-code-forge/'),
@@ -166,13 +166,13 @@ def main():
     dur=render(bynum(7,8,9))
     page('durable-computation.html','Durable Computation, Scheduling and Placement','DBOS and Rex: the distinction between session persistence, durable workflow execution and scheduling in a distributed system.',dur,minutes=12)
     sandboxes=render(bynum(12))
-    page('agent-sandboxes.html','Agent Sandboxes, Linux MicroVMs and Typed Work Units','Why modern agent sandboxes stop at microVMs plus credential brokers, how Rex blocks layer above Linux without a TUNES migration wall, and how hierarchical supervision and capability-aware placement unify microVMs, Wasm and BEAM.',sandboxes,minutes=11)
+    page('agent-sandboxes.html','Agent Sandboxes, Linux MicroVMs and Typed Work Units','Why modern agent sandboxes stop at microVMs plus credential brokers, how Rex blocks layer above Linux without a TUNES migration wall, and the three-stage evolutionary pathway and explicit non-goals across microVMs, Wasm, BEAM and pgwire.',sandboxes,minutes=14)
     notes=render(byname('Evidence and origin of the conversation')+'\n'+bynum(10,11)+'\n'+byname('Conclusion','Selected primary sources and further reading','Handoff for future research agents'))
     page('research-notes.html','Research Notes, Sources and Open Questions','Historical anchors, companion volumes, questions for Superlogical and DBOS, and criteria for challenging the proposal.',notes,minutes=9)
     # Preserve the canonical report except for its header, which is rendered by page().
     status_start = preamble.index('**Status:**')
     full_body = render(preamble[status_start:]+'\n'+text[first_heading:])
-    page('report.html','From Multiplexer to Distributed Operating Environment','Rex, evolving semantics, portable computation and database-backed execution.',full_body,full=True,minutes=48)
+    page('report.html','From Multiplexer to Distributed Operating Environment','Rex, evolving semantics, portable computation and database-backed execution.',full_body,full=True,minutes=52)
 
 if __name__=='__main__':
     main()
