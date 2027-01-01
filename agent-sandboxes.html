@@ -366,25 +366,36 @@ RETURNING w.work_unit_id, w.fencing_token, w.spec_json;</code></pre>
 </thead>
 <tbody>
 <tr>
-<td><strong>Stage 1 (Current — prototyped)</strong></td>
-<td>Prove the control-plane and Work Unit contracts on existing infrastructure</td>
-<td>Linux + KVM hosts; stripped virtio-only NixOS microVMs; zero-cap PID 1 (<code>stead</code>-style); PostgreSQL (<code>pgwire</code> + <code>jsonb</code>) placement &amp; fencing ledger; Rex blocks (<code>afo-exec-block</code> in <code>agent-fleet-ops</code>)</td>
+<td><strong>Stage 1 (Current — Milestone 1 complete in <code>agent-fleet-ops</code>)</strong></td>
+<td>Prove the control-plane, multi-runtime worker and DST contracts on existing infrastructure</td>
+<td>Linux + KVM hosts; PostgreSQL (<code>pgwire</code> + <code>jsonb</code>) placement &amp; fencing ledger (<code>sql/work_units.sql</code>); <code>afo-exec-block</code>, <code>afo-wasm-worker</code> (<code>wasmtime</code> + WASI fuel/dir caps), <code>afo-beam-worker</code> (Elixir/OTP <code>rest_for_one</code> + <code>:temporary</code> tasks), <code>afo-dst</code> (seeded DST + Postgres differential check), <code>afo-board --pg-dsn</code>, <code>iroh-shim</code></td>
 <td>Unmodified compilers, CLI agents and <code>psql</code>/DBOS tools work on day one</td>
 </tr>
 <tr>
-<td><strong>Stage 2 (Bypass &amp; specialize)</strong></td>
-<td>Remove POSIX/VM overhead where workloads do not need a full Linux ELF environment</td>
-<td>Add Wasm (WIT) and BEAM/OTP executors under the same <code>pgwire</code> Work Unit schema; use <code>io_uring</code>/<code>O_DIRECT</code> and <code>virtio-vsock</code>/<code>iroh</code> on hot data/storage paths</td>
-<td>Tasks transparently move to cheaper, tighter runtimes via capability labels</td>
+<td><strong>Stage 2 (Real microVMs, cryptographic <code>iroh</code> identity &amp; chaos lab)</strong></td>
+<td>Add real KVM/Incus microVM execution, bind <code>nodes.node_id</code> to verified <code>iroh</code> Ed25519 keys, and test real fault injection</td>
+<td>Stripped virtio-only NixOS microVMs (<code>microvm.nix</code> / Incus) sharing <code>/nix/store</code> over <code>virtiofs</code>; <code>afo-iroh</code>-authenticated <code>pgwire</code>/Rex tunnels; Proxmox + Incus mid-lease kill &amp; <code>tc netem</code> partition failover; <code>io_uring</code>/<code>O_DIRECT</code> on hot paths</td>
+<td>Tasks route transparently across homelab, cloud bare metal and Macs with SPIFFE-grade node identity and zero VPC/SSH gymnastics</td>
 </tr>
 <tr>
-<td><strong>Stage 3 (Swap engines behind stable contracts)</strong></td>
-<td>Approach Stonebraker's bare-metal/transactional OS performance without a flag day</td>
-<td>Swap in a high-throughput transactional engine (VoltDB/FoundationDB/TigerBeetle-class) behind the same <code>pgwire</code> contract, and optional virtio-only capability guests for non-ELF runtimes</td>
+<td><strong>Stage 3 (Long-running services &amp; swappable engines behind <code>pgwire</code>)</strong></td>
+<td>Bridge from finite Work Units to a startup-grade Kubernetes alternative without a flag day</td>
+<td>Desired-state <code>services</code> table reconciled by BEAM/OTP; out-of-guest credential broker bound to <code>NodeId</code>; edge HTTPS ingress forwarding over <code>iroh</code>; optional specialized Stonebraker-class engine swapped behind <code>pgwire</code></td>
 <td>Workers, dashboards, Rex blocks and Work Unit specs require zero rewrites</td>
 </tr>
 </tbody>
 </table></div>
+</section>
+<section id="dividing-work-in-a-concrete-target-workspace-native-forge--startup-workloads" class="level4">
+<h4>Dividing work in a concrete target: Workspace-Native Forge &amp; startup workloads</h4>
+<p>A practical design rule—especially visible when pairing this computation layer with <a href="https://deepwatrcreatur.github.io/next-gen-code-forge/">The Workspace-Native Forge</a>—is <strong>never to force Linux compilation toolchains, databases, web servers or video transcoding into Wasm or BEAM</strong>:</p>
+<ul>
+<li><strong>BEAM / OTP (<code>runtime = "beam"</code>):</strong> runs the forge control plane itself—thousands of concurrent live workspaces, merge/approval state machines, webhook fan-out, live status streams and supervision of downstream CI jobs.</li>
+<li><strong>Wasm (<code>runtime = "wasm"</code>):</strong> runs high-frequency, untrusted pre-flight gates—repo-supplied policy hooks, secret/PII scanners, link/schema validators and third-party forge plugins in sub-millisecond, fuel-bounded WASI sandboxes <em>before</em> spending RAM/CPU to boot a VM.</li>
+<li><strong>Linux / NixOS microVMs (<code>runtime = "nixos-microvm"</code>):</strong> run real CI compilation and integration test toolchains (<code>nix flake check</code>, <code>cargo</code>, <code>clang</code>, <code>pytest</code>, PostgreSQL, Wayland) inside KVM isolation with shared read-only <code>/nix/store</code> and ephemeral workspace forks.</li>
+<li><strong>Capability-pinned native hosts (<code>runtime = "native"</code>):</strong> handle hardware- or OS-locked builds (Apple Silicon Xcode/iOS signing, AMD/NVIDIA GPU benchmarks) scheduled through the exact same <code>pgwire</code> queue.</li>
+</ul>
+<p>Pairing that runtime split with <strong><code>iroh</code> Ed25519 cryptographic identity</strong> (where <code>NodeId</code> serves as both the NAT-traversing network address and the authenticated <code>nodes.node_id</code> key in Postgres) eliminates most of Kubernetes's CNI/VPC/CA/SPIRE networking burden while keeping a concrete, 4-milestone implementation roadmap tracked in <a href="https://github.com/deepwatrcreatur/agent-fleet-ops/blob/main/ROADMAP.md"><code>agent-fleet-ops/ROADMAP.md</code></a>.</p>
 </section>
 </section>
 </section>

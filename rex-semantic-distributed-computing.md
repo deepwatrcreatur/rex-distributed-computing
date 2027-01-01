@@ -789,9 +789,20 @@ This defines the exact boundary where LLM-assisted engineering teams paired with
 
 | Stage | Objective | Concrete layers | Migration property |
 | --- | --- | --- | --- |
-| **Stage 1 (Current — prototyped)** | Prove the control-plane and Work Unit contracts on existing infrastructure | Linux + KVM hosts; stripped virtio-only NixOS microVMs; zero-cap PID 1 (`stead`-style); PostgreSQL (`pgwire` + `jsonb`) placement & fencing ledger; Rex blocks (`afo-exec-block` in `agent-fleet-ops`) | Unmodified compilers, CLI agents and `psql`/DBOS tools work on day one |
-| **Stage 2 (Bypass & specialize)** | Remove POSIX/VM overhead where workloads do not need a full Linux ELF environment | Add Wasm (WIT) and BEAM/OTP executors under the same `pgwire` Work Unit schema; use `io_uring`/`O_DIRECT` and `virtio-vsock`/`iroh` on hot data/storage paths | Tasks transparently move to cheaper, tighter runtimes via capability labels |
-| **Stage 3 (Swap engines behind stable contracts)** | Approach Stonebraker's bare-metal/transactional OS performance without a flag day | Swap in a high-throughput transactional engine (VoltDB/FoundationDB/TigerBeetle-class) behind the same `pgwire` contract, and optional virtio-only capability guests for non-ELF runtimes | Workers, dashboards, Rex blocks and Work Unit specs require zero rewrites |
+| **Stage 1 (Current — Milestone 1 complete in `agent-fleet-ops`)** | Prove the control-plane, multi-runtime worker and DST contracts on existing infrastructure | Linux + KVM hosts; PostgreSQL (`pgwire` + `jsonb`) placement & fencing ledger (`sql/work_units.sql`); `afo-exec-block`, `afo-wasm-worker` (`wasmtime` + WASI fuel/dir caps), `afo-beam-worker` (Elixir/OTP `rest_for_one` + `:temporary` tasks), `afo-dst` (seeded DST + Postgres differential check), `afo-board --pg-dsn`, `iroh-shim` | Unmodified compilers, CLI agents and `psql`/DBOS tools work on day one |
+| **Stage 2 (Real microVMs, cryptographic `iroh` identity & chaos lab)** | Add real KVM/Incus microVM execution, bind `nodes.node_id` to verified `iroh` Ed25519 keys, and test real fault injection | Stripped virtio-only NixOS microVMs (`microvm.nix` / Incus) sharing `/nix/store` over `virtiofs`; `afo-iroh`-authenticated `pgwire`/Rex tunnels; Proxmox + Incus mid-lease kill & `tc netem` partition failover; `io_uring`/`O_DIRECT` on hot paths | Tasks route transparently across homelab, cloud bare metal and Macs with SPIFFE-grade node identity and zero VPC/SSH gymnastics |
+| **Stage 3 (Long-running services & swappable engines behind `pgwire`)** | Bridge from finite Work Units to a startup-grade Kubernetes alternative without a flag day | Desired-state `services` table reconciled by BEAM/OTP; out-of-guest credential broker bound to `NodeId`; edge HTTPS ingress forwarding over `iroh`; optional specialized Stonebraker-class engine swapped behind `pgwire` | Workers, dashboards, Rex blocks and Work Unit specs require zero rewrites |
+
+#### Dividing work in a concrete target: Workspace-Native Forge & startup workloads
+
+A practical design rule—especially visible when pairing this computation layer with [The Workspace-Native Forge](https://deepwatrcreatur.github.io/next-gen-code-forge/)—is **never to force Linux compilation toolchains, databases, web servers or video transcoding into Wasm or BEAM**:
+
+- **BEAM / OTP (`runtime = "beam"`):** runs the forge control plane itself—thousands of concurrent live workspaces, merge/approval state machines, webhook fan-out, live status streams and supervision of downstream CI jobs.
+- **Wasm (`runtime = "wasm"`):** runs high-frequency, untrusted pre-flight gates—repo-supplied policy hooks, secret/PII scanners, link/schema validators and third-party forge plugins in sub-millisecond, fuel-bounded WASI sandboxes *before* spending RAM/CPU to boot a VM.
+- **Linux / NixOS microVMs (`runtime = "nixos-microvm"`):** run real CI compilation and integration test toolchains (`nix flake check`, `cargo`, `clang`, `pytest`, PostgreSQL, Wayland) inside KVM isolation with shared read-only `/nix/store` and ephemeral workspace forks.
+- **Capability-pinned native hosts (`runtime = "native"`):** handle hardware- or OS-locked builds (Apple Silicon Xcode/iOS signing, AMD/NVIDIA GPU benchmarks) scheduled through the exact same `pgwire` queue.
+
+Pairing that runtime split with **`iroh` Ed25519 cryptographic identity** (where `NodeId` serves as both the NAT-traversing network address and the authenticated `nodes.node_id` key in Postgres) eliminates most of Kubernetes's CNI/VPC/CA/SPIRE networking burden while keeping a concrete, 4-milestone implementation roadmap tracked in [`agent-fleet-ops/ROADMAP.md`](https://github.com/deepwatrcreatur/agent-fleet-ops/blob/main/ROADMAP.md).
 
 ## Conclusion
 
