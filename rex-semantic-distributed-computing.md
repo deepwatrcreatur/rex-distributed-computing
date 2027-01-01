@@ -804,6 +804,20 @@ A practical design rule—especially visible when pairing this computation layer
 
 Pairing that runtime split with **`iroh` Ed25519 cryptographic identity** (where `NodeId` serves as both the NAT-traversing network address and the authenticated `nodes.node_id` key in Postgres) eliminates most of Kubernetes's CNI/VPC/CA/SPIRE networking burden while keeping a concrete, 4-milestone implementation roadmap tracked in [`agent-fleet-ops/ROADMAP.md`](https://github.com/deepwatrcreatur/agent-fleet-ops/blob/main/ROADMAP.md).
 
+#### Guest images, minimal PID 1 across the forge, and pull-on-demand CI observation
+
+*Added 1 January 2027 (reflecting live `quartz` + `emerald` fleet deployment and Luc Perkins's follow-up framing of `stead` as "`process-compose` as your PID 1 ... with total service isolation and cgroups", [X post](https://x.com/lucperkins/status/2138758522686890307)).*
+
+Standing this architecture up for a concrete Workspace-Native Forge clarifies three design boundaries:
+
+1. **Two capability-tagged guest images rather than one forced OS:** On the same Incus/KVM worker fleet (`afo-offline` / `afo-host`), `required_caps` routes hermetic Nix and flake workloads to a **stripped NixOS microVM image** (`nixos-microvm`: read-only host `/nix/store` over `virtiofs`, tiny ephemeral rootfs, minimal zero-capability PID 1) while routing FHS/polyglot repos (`npm`, prebuilt `glibc` wheels, vendor installers) to an **ephemeral Ubuntu Noble CoW image** (`ubuntu-noble`). Neither image carries standing secrets.
+2. **Four places a `process-compose`-as-PID-1 (`stead`-style) supervisor adds concrete value inside a code forge (proposal):**
+   - *Ephemeral CI microVM guest PID 1:* boots in milliseconds without full `systemd`, supervising multi-service test topologies (`postgres` → `migrate` → `app` → `pytest`) as one `rest_for_one` tree with per-step cgroups—replacing Docker-in-Docker and sidecar hacks.
+   - *Persistent developer/agent workspace supervisor:* gives an interactive coding workspace (LSP, dev DB, preview server, watcher, agent) one unified TUI and service tree backed by real cgroup ceilings so a runaway test server cannot OOM-kill the workspace.
+   - *Clean pre-seal boundary for out-of-guest provenance:* because PID 1 owns the entire guest cgroup hierarchy, it reaps all child processes and flushes state deterministically before the host seals the stopped disk image.
+   - *Single-purpose runner or ingress appliances (Stage 3):* multipurpose workstations and servers stay on NixOS + `systemd`, while dedicated CI-only runner nodes can eventually use a minimal `rest_for_one` init to avoid flat-unit crash-loop cascades when an init dependency fails.
+3. **Rex blocks as pull-on-demand CI observation (contrasting with GitHub Actions scaling bottlenecks):** Traditional hosted CI systems (such as GitHub Actions) stream every byte of unstructured stdout from millions of runners into centralized log-ingestion pipelines and scrape magic stdout prefixes (`::group::`, `::error::`) for structure—creating central write amplification, lagging UI streams, and command-injection history (`::set-output::`). Separating **compact, signed `jsonb` Work Unit receipts** on `pgwire` (`O(KB)` per job) from **pull-on-demand Rex/`iroh` block streams** (OSC 7501/7577 step semantics + live attach only when a human, UI, or agent actually watches) keeps the control plane fast while giving CI runners first-class structured input/output semantics.
+
 ## Conclusion
 
 The original disagreement between object-oriented computing and compatibility-oriented engineering is not resolved by declaring one approach superior.
